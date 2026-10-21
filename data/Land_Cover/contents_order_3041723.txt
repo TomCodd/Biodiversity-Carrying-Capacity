@@ -1,0 +1,121 @@
+********************************************************************
+
+EDINA DIGIMAP:
+
+DIGITAL DATA SUPPLY
+
+********************************************************************
+
+
+This data is distributed under licence by:
+
+    EDINA
+    University of Edinburgh
+    https://edina.ac.uk
+
+    Tel:    0131 650 3302
+    Fax:    0131 650 3308
+    Email:  digimap@ed.ac.uk
+		
+
+
+---------------------------------------------------------
+
+CONTENTS
+
+You will have received the data files listed below, each product and area has
+its own folder. Note that each data folder contains a conditions.txt file
+which states the conditions for use of the data within. These conditions can
+vary between different data products.
+
+
+
+-------------------------------------------------------------------------------
+Folder:           lcm-2024-25m_6513796
+Date Ordered:     20 October 2026 at 15:00:25
+Product:          Land Cover map of Great Britain (2024)
+Version:          2024
+Format:           TIFF
+Theme:            N/A
+Area:             National Coverage
+ -------------------------------------------------------------------------------
+Folder:           lcm-2023-25m_6513795
+Date Ordered:     20 October 2026 at 15:00:25
+Product:          Land Cover map of Great Britain (2023)
+Version:          2023
+Format:           TIFF
+Theme:            N/A
+Area:             National Coverage
+ -------------------------------------------------------------------------------
+Folder:           lcm-2022-25m_6513794
+Date Ordered:     20 October 2026 at 15:00:25
+Product:          Land Cover map of Great Britain (2022)
+Version:          2022
+Format:           TIFF
+Theme:            N/A
+Area:             National Coverage
+ -------------------------------------------------------------------------------
+Folder:           lcm-2021-25m_6513793
+Date Ordered:     20 October 2026 at 15:00:25
+Product:          Land Cover map of Great Britain (2021)
+Version:          2021
+Format:           TIFF
+Theme:            N/A
+Area:             National Coverage
+ -------------------------------------------------------------------------------
+Folder:           lcm-2020-25m_6513792
+Date Ordered:     20 October 2026 at 15:00:25
+Product:          Land Cover map of Great Britain (2020)
+Version:          2020
+Format:           TIFF
+Theme:            N/A
+Area:             National Coverage
+ -------------------------------------------------------------------------------
+Folder:           lcm-2019-25m_6513791
+Date Ordered:     20 October 2026 at 15:00:25
+Product:          Land Cover map of Great Britain (2019)
+Version:          2019
+Format:           TIFF
+Theme:            N/A
+Area:             National Coverage
+ -------------------------------------------------------------------------------
+Folder:           lcm-2018-25m_6513790
+Date Ordered:     20 October 2026 at 15:00:25
+Product:          Land Cover map of Great Britain (2018)
+Version:          2018
+Format:           TIFF
+Theme:            N/A
+Area:             National Coverage
+ -------------------------------------------------------------------------------
+Folder:           lcm-2017-25m_6513789
+Date Ordered:     20 October 2026 at 15:00:25
+Product:          Land Cover map of Great Britain (2017)
+Version:          2017
+Format:           TIFF
+Theme:            N/A
+Area:             National Coverage
+ -------------------------------------------------------------------------------
+Folder:           lcm-2015-25m_6513788
+Date Ordered:     20 October 2026 at 15:00:25
+Product:          Land Cover Map 2015
+Version:          2015
+Format:           TIFF
+Theme:            N/A
+Area:             National Coverage
+ -------------------------------------------------------------------------------
+Folder:           lcm-2007-25m_6513787
+Date Ordered:     20 October 2026 at 15:00:25
+Product:          Land Cover Map 2007
+Version:          2007
+Format:           TIFF
+Theme:            N/A
+Area:             National Coverage
+ -------------------------------------------------------------------------------
+Folder:           lcm-2000-25m_6513786
+Date Ordered:     20 October 2026 at 15:00:25
+Product:          Land Cover Map 2000
+Version:          2000
+Format:           TIFF
+Theme:            N/A
+Area:             National Coverage
+  
