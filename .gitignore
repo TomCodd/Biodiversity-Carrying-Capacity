@@ -1,1 +1,12 @@
 *.csv
+*.dbf
+*.prj
+*.shp
+*.shx
+*.pdf
+*.aux
+*.tif
+*.tif.vat.dbf
+*.tif.xml
+*.lyr
+*.qml

@@ -13,3 +13,6 @@ CEH Land Cover Data was downloaded through the digimap service, https://digimap.
 CLC Land Cover Data was obtained through the land.copernicus website: https://land.copernicus.eu/en/products/corine-land-cover
 Data was downloaded for 2000, 2006, 2012, and 2018. 
 
+
+OS GB Grid Data:
+Downloaded from https://digimap.edina.ac.uk/roam/map/os , "GB National Grid Squares"
