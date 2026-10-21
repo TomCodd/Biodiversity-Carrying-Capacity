@@ -1,8 +1,32 @@
 library(sf)
 
+
+-----------------
+
+
 # Data reading
 BTO_data <- read.csv("data/BTO_BBS_bird_dataset.csv") # Reads in Breeding Bird data
 GB_grid <- read_sf("data/OS_Grid/gb-grids_6517532/1km_grid_region.shp") # Reads in OS Grid data
+
+
+-----------------
+
+
+# Consolidating BBS Data - total counts and extrapolated total counts.
+BTO_data$total_count <- rowSums(BTO_data[,c("section_1", "section_2", "section_3", "section_4", "section_5", "section_6", "section_7", "section_8", "section_9", "section_10")], na.rm = T)
+#BTO_data$total_count_extrapolated <- rowMeans(BTO_data[,c("section_1", "section_2", "section_3", "section_4", "section_5", "section_6", "section_7", "section_8", "section_9", "section_10")], na.rm = T)*10
+
+# Consolidating distance bands - total count across all bands is the key
+BTO_totals <- aggregate(BTO_data$total_count, list(BTO_data$year, BTO_data$square, BTO_data$visit, BTO_data$species_code), FUN=sum)
+names(BTO_totals) <- c("year", "square", "visit", "species_code", "total_count")
+
+# Consolidating Early/Late visits - highest value for each species used
+BTO_base_data <- aggregate(BTO_totals$total_count, list(BTO_totals$year, BTO_totals$square, BTO_totals$species_code), FUN=max)
+names(BTO_base_data) <- c("year", "square", "species_code", "total_count")
+
+
+----------------
+
 
 length(unique(BTO_data$square)) # Outputs the number of different squares used in BBS
 BTO_data_grid_squares <- unique(BTO_data$square) # Creates list of the squares used in BBS
@@ -28,9 +52,21 @@ Non_GB_BBS_squares <- BTO_data_grid_squares[BTO_data_grid_squares %!in% GB_grid$
 # Subset the grid squares to include only the relevant ones
 Survey_squares_GB <- GB_grid[GB_grid$PLAN_NO %in% BTO_data_grid_squares, ]
 
-
+plot(Survey_squares_GB)
 
 # Plan is to extract the other squares from their dataset when its available, merge them together, buffer by 100m,
 # Then run a for loop over each tif file, clipping to that shapefile, saving out, then unloading the tif. When 
 # all the tifs are clipped, I'll analyse them, quantify the dataset, then link them to the BBS
 
+# Also need to rationalise the BBS data - consolidate the columns into total views (we don't need the sections at
+# this stage). Done some already. However, need to decide what the protocol is for incomplete sections, which insert
+# NA's into the data. Currently its set to find the total. Alternatives are to find the mean count for each species 
+# among the completed sections and multiply by 10 to approximate what a full transect would have included. Or to find
+# the minimum number of sections in the entire dataset, and limit the data to this length. However, only 4 sections
+# are needed (anything less than that and the square is deemed uncoverable), so that would severely hamper results.
+
+# Personally I think the mean and extrapolate option the most suitable, or the max for pure certainty, especially wrt
+# rare species. 
+
+# Should mean then be rounded to a whole number? Is a whole number relevant for this? For species richness, no. For 
+# effective number of species, it could do. Best abandon the mean idea for now until I know the intricacies. 
