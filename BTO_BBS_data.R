@@ -24,6 +24,37 @@ names(BTO_totals) <- c("year", "square", "visit", "species_code", "total_count")
 BTO_base_data <- aggregate(BTO_totals$total_count, list(BTO_totals$year, BTO_totals$square, BTO_totals$species_code), FUN=max)
 names(BTO_base_data) <- c("year", "square", "species_code", "total_count")
 
+# Finding the number of species in each square
+BTO_Species_Richness <- aggregate(BTO_base_data$species_code, list(BTO_base_data$year, BTO_base_data$square), FUN = length)
+names(BTO_Species_Richness) <- c("year", "square", "number of species")
+
+# Reformatting to wide
+BTO_Species_Richness_Wide <- reshape(BTO_Species_Richness, direction = "wide", idvar = "square", v.names = "number of species", timevar = "year")
+name_order <- c(1, head(order(names(BTO_Species_Richness_Wide)), -1)) #Creates column name order. Sets column 1 to the first position, then removes the last element [head(...)-1] which removes the other 1 element
+BTO_Species_Richness_Wide <- BTO_Species_Richness_Wide[ , name_order] #Reorders the columns
+
+
+# Finding the number of years covered for each square
+Years_covered <- aggregate(BTO_Species_Richness$year, list(BTO_Species_Richness$square), FUN = paste)
+Years_covered$number_of_years <- NA
+Years_covered$years_list <- ""
+
+# Expanding out the lists created above
+for(i in 1:nrow(Years_covered)){
+  Years_covered[i, "years_list"] <- paste0(unlist(Years_covered[i,"x"]), collapse = ", ")
+  Years_covered[i, "number_of_years"] <- length(unlist(Years_covered[i,"x"]))
+}
+
+# Removing the list column
+Years_covered$x <- NULL
+
+# Renaming
+names(Years_covered)[1] <- "square"
+
+# examining the number of years covered
+summary(Years_covered$number_of_years)
+hist(Years_covered$number_of_years)
+
 
 ----------------
 
