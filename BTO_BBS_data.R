@@ -1,5 +1,5 @@
 library(sf)
-
+library(ggplot2)
 
 -----------------
 
@@ -11,7 +11,6 @@ GB_grid <- read_sf("data/OS_Grid/gb-grids_6517532/1km_grid_region.shp") # Reads 
 
 -----------------
 
-
 # Consolidating BBS Data - total counts and extrapolated total counts.
 BTO_data$total_count <- rowSums(BTO_data[,c("section_1", "section_2", "section_3", "section_4", "section_5", "section_6", "section_7", "section_8", "section_9", "section_10")], na.rm = T)
 #BTO_data$total_count_extrapolated <- rowMeans(BTO_data[,c("section_1", "section_2", "section_3", "section_4", "section_5", "section_6", "section_7", "section_8", "section_9", "section_10")], na.rm = T)*10
@@ -20,7 +19,7 @@ BTO_data$total_count <- rowSums(BTO_data[,c("section_1", "section_2", "section_3
 BTO_totals <- aggregate(BTO_data$total_count, list(BTO_data$year, BTO_data$square, BTO_data$visit, BTO_data$species_code), FUN=sum)
 names(BTO_totals) <- c("year", "square", "visit", "species_code", "total_count")
 
-# Consolidating Early/Late visits - highest value for each species used
+#### Consolidating Early/Late visits - highest value for each species used - using the max between both runs for each species. 
 BTO_base_data <- aggregate(BTO_totals$total_count, list(BTO_totals$year, BTO_totals$square, BTO_totals$species_code), FUN=max)
 names(BTO_base_data) <- c("year", "square", "species_code", "total_count")
 
@@ -54,6 +53,86 @@ names(Years_covered)[1] <- "square"
 # examining the number of years covered
 summary(Years_covered$number_of_years)
 hist(Years_covered$number_of_years)
+
+# This finds the number of squares which have over x number of years covered
+# nrow(Years_covered[Years_covered$number_of_years > 15,])
+
+# Meeting request - map the number of transects covered, and create graphs filtering for that number.
+# Note reads: Plot line graph of how many squares cover x years, then repeat filtering for how many transects covered
+# So need how many years covered, then a count of those values 
+
+
+# Counting the number of missed sections
+BTO_data$segments_covered <- 10-rowSums(is.na(BTO_data[,c("section_1", "section_2", "section_3", "section_4", "section_5", "section_6", "section_7", "section_8", "section_9", "section_10")]))
+
+# Data can have early and late visits - worth checking that those two values aren't different in terms of segment numbers. I can't
+# imagine practically why there would be any change, unless different times of the year and sample area has changed.
+
+# First, sort out the unique data - unique combos of year, square, visit time, and segments covered. This is survey metadata
+unique_sample_methods <- unique(BTO_data[,c("year", "square", "visit", "segments_covered")])
+
+# Then, need to simplify down to unique year, square, and segments covered
+unique_YSSeg <- unique(unique_sample_methods[,c("year", "square", "segments_covered")])
+
+# Finds which years and squares have duplicated values for year and square
+interyear_segment_change <- unique_YSSeg[duplicated(unique_YSSeg[,c("year", "square")]),]
+
+# Then to expand - select based on those years and squares, by creating ID based on those columns and selecting by them
+
+# Create YearSquare_ID
+interyear_segment_change$YearSquare_ID <- paste0(interyear_segment_change$year, "_", interyear_segment_change$square)
+unique_sample_methods$YearSquare_ID <- paste0(unique_sample_methods$year, "_", unique_sample_methods$square)
+
+# Select based on that ID
+interyear_segment_change_expanded <- unique_sample_methods[unique_sample_methods$YearSquare_ID %in% interyear_segment_change$YearSquare_ID,]
+
+#### Functional data question - what do we do where there are multiple surveys in each square each year, some with different numbers of segments?
+# At the moment we're using max for each species count per square per year. At the end of the day I'm assuming that the fact the entire
+# segment has been checked in that year is the main thing (or the largest proportion that has been checked). Therefore for each square year, the 
+# max number of segments covered should be pointed out. 
+
+# So, should create a key of YearSquare_IDs and the maximum number of segments covered that year, then left join in
+BTO_MaxSegment <- aggregate(BTO_data$segments_covered, list(BTO_data$year, BTO_data$square), FUN=max)
+names(BTO_MaxSegment) <- c("year", "square", "max_seg_covered")
+
+# Then should assign YearSquare_IDs
+BTO_MaxSegment$YearSquare_ID <- paste0(BTO_MaxSegment$year, "_", BTO_MaxSegment$square)
+
+# Those are the total segment values we should be using.
+
+# To get the graph we want, we need the number of squares with at least x years of coverage. Then need to remove squares as their segments fail.
+# "A graph of how many squares cover x number of years"
+# Need a df of squares and the years they cover again.
+# Then have two options - either remove the surveys that don't meet the coverage requirement, or remove entire squares that have incomplete 
+# surveys in them
+# Option 1 is much better, preserves more data. 
+
+# Want a df of squares, the years they cover, then run  functions over it to count frequency of each number to generate a new table 
+
+
+# Finding the number of years covered for each square
+Years_covered_2 <- aggregate(BTO_MaxSegment$year, list(BTO_MaxSegment$square), FUN = paste)
+Years_covered_2$number_of_years <- NA
+#Years_covered_2$years_list <- ""
+
+# Expanding out the lists created above
+for(i in 1:nrow(Years_covered_2)){
+  #Years_covered_2[i, "years_list"] <- paste0(unlist(Years_covered_2[i,"x"]), collapse = ", ")
+  Years_covered_2[i, "number_of_years"] <- length(unlist(Years_covered_2[i,"x"]))
+}
+
+# Removing the list column
+Years_covered_2$x <- NULL
+
+# Renaming
+names(Years_covered_2)[1] <- "square"
+
+# Getting an output of frequencies
+years_covered_table <- as.data.frame(table(Years_covered_2$number_of_years))
+
+# Reverse cumulative frequency
+years_covered_table_cumfreq$Four <- rev(cumsum(rev(years_covered_table$Freq)))
+
 
 
 ----------------
