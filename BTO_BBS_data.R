@@ -1,5 +1,6 @@
 library(sf)
 library(ggplot2)
+library(reshape2)
 
 -----------------
 
@@ -131,9 +132,68 @@ names(Years_covered_2)[1] <- "square"
 years_covered_table <- as.data.frame(table(Years_covered_2$number_of_years))
 
 # Reverse cumulative frequency
-years_covered_table_cumfreq$Four <- rev(cumsum(rev(years_covered_table$Freq)))
+rev(cumsum(rev(years_covered_table$Freq)))
 
+# Setting up variables for the loop
+number_of_segments_labels <- c("Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten")
+number_of_segments_numbers <- 4:10
+base_df_cumfreq <- data.frame("Number of years" = c(1:31))
 
+# Looping the same as above, but will iteratively add to a base df
+
+# Loop runs through the segment number options outlined above
+for(i in 1:length(number_of_segments_numbers)){
+
+  # Subsets the df to select those segment numbers
+  Data_subset <- BTO_MaxSegment[BTO_MaxSegment$max_seg_covered >= number_of_segments_numbers[i],]
+
+  # Aggregates to collapse the length and paste the years list
+  Years_covered_temp <- aggregate(Data_subset$year, list(Data_subset$square), FUN = paste)
+
+  # Creates new column for the number of years
+  Years_covered_temp$number_of_years <- NA
+
+  # loops through to give the length of each variable list created in the last step (the number of years)
+  for(j in 1:nrow(Years_covered_temp)){
+  Years_covered_temp[j, "number_of_years"] <- length(unlist(Years_covered_temp[j,"x"]))
+  }
+
+  # Gives the frequency of each value
+  Years_covered_temp_table <- as.data.frame(table(Years_covered_temp$number_of_years))
+
+  # Reverse cumulative frequency of those frequencies are added to the base df
+  base_df_cumfreq[number_of_segments_labels[i]] <- rev(cumsum(rev(Years_covered_temp_table$Freq)))
+}
+
+# Base df renamed
+names(base_df_cumfreq) <- c(
+  "Number of years", 
+  "Four or more segments", 
+  "Five or more segments", 
+  "Six or more segments", 
+  "Seven or more segments", 
+  "Eight or more segments", 
+  "Nine or more segments", 
+  "Ten segments")
+
+# Now to plot it
+
+# First, melt to long for ggplot2, then rename columns
+melted_cumfreq <- melt(base_df_cumfreq, id = "Number of years")
+names(melted_cumfreq) <-   c("x", "Variable", "y")
+
+  
+  c("Number of Years", "Segments covered", "Number of Squares")
+
+# And next, to plot
+ggplot(data = melted_cumfreq, aes(x = x, y = y, color = Variable)) + 
+  geom_line() +
+  labs(x = "Years covered", y = "Number of squares", title = "The effect of filtering by number of segments completed") +
+  theme(plot.title = element_text(hjust = 1)) +
+  scale_x_continuous(breaks = seq(0, 32, by = 2)) +
+  scale_y_continuous(breaks = seq(0, 7500, by = 500)) +
+  theme_light() + 
+  theme(plot.title = element_text(hjust = 0.5, size = 15), axis.text = element_text(size = 11), axis.title = element_text(size = 13))
 
 ----------------
 
