@@ -2,7 +2,7 @@ library(sf)
 library(ggplot2)
 library(reshape2)
 
------------------
+# -----------------
 
 
 # Data reading
@@ -10,7 +10,7 @@ BTO_data <- read.csv("data/BTO_BBS_bird_dataset.csv") # Reads in Breeding Bird d
 GB_grid <- read_sf("data/OS_Grid/gb-grids_6517532/1km_grid_region.shp") # Reads in OS Grid data
 
 
------------------
+# -----------------
 
 # Consolidating BBS Data - total counts and extrapolated total counts.
 BTO_data$total_count <- rowSums(BTO_data[,c("section_1", "section_2", "section_3", "section_4", "section_5", "section_6", "section_7", "section_8", "section_9", "section_10")], na.rm = T)
@@ -195,7 +195,7 @@ ggplot(data = melted_cumfreq, aes(x = x, y = y, color = Variable)) +
   theme_light() + 
   theme(plot.title = element_text(hjust = 0.5, size = 15), axis.text = element_text(size = 11), axis.title = element_text(size = 13))
 
-----------------
+# -----------------
 
 
 length(unique(BTO_data$square)) # Outputs the number of different squares used in BBS
