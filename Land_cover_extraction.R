@@ -28,6 +28,8 @@ names(testing_unlist) <- c("Class", "Freq")
 pixel_total <- sum(testing_unlist$Freq)
 
 
+
+
 writeRaster(clipped_raster_2, "inter_data/land_cover/test_2.tif", format = "GTiff", overwrite = TRUE)
 
 
