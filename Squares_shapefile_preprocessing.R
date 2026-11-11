@@ -1,6 +1,10 @@
+message("Starting survey square pre-processing")
 
-# Checks if the output file exists, and if it doesn't, it runs the creation code
-if(!file.exists("inter_data/survey_squares/SurvSq_GB_250m.shp")){
+# Checks if the output files exist, and if they don't, the code to create them is run
+if(!file.exists("inter_data/survey_squares/SurvSq_GB_250m.shp") ||
+  !file.exists("inter_data/survey_squares/SurvSq_GB_500m.shp")){
+  
+  message("buffered shapefile not found in 'inter_data/survey_squares' - generating now")
 
   library(sf)
 
@@ -30,6 +34,8 @@ if(!file.exists("inter_data/survey_squares/SurvSq_GB_250m.shp")){
   buffer_500m <- st_buffer(Survey_squares_GB, 500)
   write_sf(buffer_500m, "inter_data/survey_squares/SurvSq_GB_500m.shp")
 
+  message("buffered shapefiles generated")
+
   ## Cleaning up
   rm(GB_grid)
   rm(BTO_data)
@@ -37,4 +43,6 @@ if(!file.exists("inter_data/survey_squares/SurvSq_GB_250m.shp")){
   rm(Survey_squares_GB) 
   rm(buffer_250m)
   rm(buffer_500m)
+} else {
+  message("Buffered shapefiles already present - process complete")
 }
