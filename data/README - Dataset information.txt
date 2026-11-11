@@ -16,3 +16,9 @@ Data was downloaded for 2000, 2006, 2012, and 2018.
 
 OS GB Grid Data:
 Downloaded from https://digimap.edina.ac.uk/roam/map/os , "GB National Grid Squares"
+
+Temperature Data:
+Part of the HADUK-Grid dataset at data.ceda.ac.uk - "HadUK-Grid Gridded Climate Observations on a 1km grid over the UK, v1.3.2.ceda (1836-2025)". Individual files for each year, labelled as tas_hadukgrid_uk_1km_mon_188401-188412.nc . Available through this structure: 
+archive/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/1.3.2.ceda/1km/tas/mon/v20260512
+
+https://data.ceda.ac.uk/badc/ukmo-hadobs/data/insitu/MOHC/HadOBS/HadUK-Grid/v1.3.2.ceda/1km/tas/mon/v20260512

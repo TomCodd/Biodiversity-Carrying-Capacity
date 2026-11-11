@@ -137,13 +137,15 @@ if(!file.exists("inter_data/land_cover/2000_land_cover_simplified.tif")){
 
   # And then it is written to a new intermediate file
   writeRaster(reclassified_2000, "inter_data/land_cover/2000_land_cover_simplified.tif", format = "GTiff", overwrite = TRUE)
-
+  
+  # This process creates large temp files - now that the output is saved, this clears them.  
+  removeTmpFiles
 
   message("'2000_land_cover_simplified.tif' generated")
 
-
   # Then removes the files to clean up after itself. Doesn't seem to work in the if loop for some reason?
   rm(list = c("data_2000", "reclassified_2000"))
+
 } else {
   message("'2000_land_cover_simplified.tif' already present - skipping")
 }
@@ -166,6 +168,9 @@ if(!file.exists("inter_data/land_cover/2007_land_cover_simplified.tif")){
 
   # And then it is written to a new intermediate file
   writeRaster(reclassified_2007, "inter_data/land_cover/2017_land_cover_simplified.tif", format = "GTiff", overwrite = TRUE)
+
+  # This process creates large temp files - now that the output is saved, this clears them.  
+  removeTmpFiles
 
   message("'2007_land_cover_simplified.tif' generated")
 
@@ -193,6 +198,9 @@ if(!file.exists("inter_data/land_cover/2015_land_cover_simplified.tif")){
 
   # And then it is written to a new intermediate file
   writeRaster(reclassified_2015, "inter_data/land_cover/2015_land_cover_simplified.tif", format = "GTiff", overwrite = TRUE)
+
+  # This process creates large temp files - now that the output is saved, this clears them.  
+  removeTmpFiles
 
   message("'2015_land_cover_simplified.tif' generated")
  
@@ -222,6 +230,9 @@ if(!file.exists("inter_data/land_cover/2017_land_cover_simplified.tif")){
   # And then it is written to a new intermediate file
   writeRaster(reclassified_2017, "inter_data/land_cover/2017_land_cover_simplified.tif", format = "GTiff", overwrite = TRUE)
 
+  # This process creates large temp files - now that the output is saved, this clears them.  
+  removeTmpFiles
+
   message("'2017_land_cover_simplified.tif' generated")
 
   # Then removes the files to clean up after itself
@@ -249,6 +260,9 @@ if(!file.exists("inter_data/land_cover/2018_land_cover_simplified.tif")){
 
   # And then it is written to a new intermediate file
   writeRaster(reclassified_2018, "inter_data/land_cover/2018_land_cover_simplified.tif", format = "GTiff", overwrite = TRUE)
+
+  # This process creates large temp files - now that the output is saved, this clears them.  
+  removeTmpFiles
 
   message("'2018_land_cover_simplified.tif' generated")
 
@@ -278,6 +292,9 @@ if(!file.exists("inter_data/land_cover/2019_land_cover_simplified.tif")){
   # And then it is written to a new intermediate file
   writeRaster(reclassified_2019, "inter_data/land_cover/2019_land_cover_simplified.tif", format = "GTiff", overwrite = TRUE)
 
+  # This process creates large temp files - now that the output is saved, this clears them.  
+  removeTmpFiles
+
   message("'2019_land_cover_simplified.tif' generated")
 
   # Then removes the files to clean up after itself
@@ -305,6 +322,9 @@ if(!file.exists("inter_data/land_cover/2020_land_cover_simplified.tif")){
 
   # And then it is written to a new intermediate file
   writeRaster(reclassified_2020, "inter_data/land_cover/2020_land_cover_simplified.tif", format = "GTiff", overwrite = TRUE)
+
+  # This process creates large temp files - now that the output is saved, this clears them.  
+  removeTmpFiles
 
   message("'2020_land_cover_simplified.tif' generated")
 
@@ -334,6 +354,9 @@ if(!file.exists("inter_data/land_cover/2021_land_cover_simplified.tif")){
   # And then it is written to a new intermediate file
   writeRaster(reclassified_2021, "inter_data/land_cover/2021_land_cover_simplified.tif", format = "GTiff", overwrite = TRUE)
 
+  # This process creates large temp files - now that the output is saved, this clears them.  
+  removeTmpFiles
+
   message("'2021_land_cover_simplified.tif' generated")
 
   # Then removes the files to clean up after itself
@@ -361,6 +384,9 @@ if(!file.exists("inter_data/land_cover/2022_land_cover_simplified.tif")){
 
   # And then it is written to a new intermediate file
   writeRaster(reclassified_2022, "inter_data/land_cover/2022_land_cover_simplified.tif", format = "GTiff", overwrite = TRUE)
+
+  # This process creates large temp files - now that the output is saved, this clears them.  
+  removeTmpFiles
 
   message("'2022_land_cover_simplified.tif' generated")
 
@@ -390,6 +416,9 @@ if(!file.exists("inter_data/land_cover/2023_land_cover_simplified.tif")){
   # And then it is written to a new intermediate file
   writeRaster(reclassified_2023, "inter_data/land_cover/2023_land_cover_simplified.tif", format = "GTiff", overwrite = TRUE)
 
+  # This process creates large temp files - now that the output is saved, this clears them.  
+  removeTmpFiles
+
   message("'2023_land_cover_simplified.tif' generated")
 
   # Then removes the files to clean up after itself
@@ -417,6 +446,9 @@ if(!file.exists("inter_data/land_cover/2024_land_cover_simplified.tif")){
 
   # And then it is written to a new intermediate file
   writeRaster(reclassified_2024, "inter_data/land_cover/2024_land_cover_simplified.tif", format = "GTiff", overwrite = TRUE)
+
+  # This process creates large temp files - now that the output is saved, this clears them.  
+  removeTmpFiles
 
   message("'2024_land_cover_simplified.tif' generated")
 
