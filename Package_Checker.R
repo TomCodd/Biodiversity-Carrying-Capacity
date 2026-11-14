@@ -3,9 +3,8 @@
 
 # First, a list of packages needed
 packages <- c(
-  "raster", # used in Raster_preprocessing.R
+  "raster", # used in Raster_preprocessing.R and Meteorology_data_preprocessing.R
   "sf", # used in Squares_shapefile_preprocessing.R
-  "ncdf4" # used in Meteorology_data_preprocessing.R
   )
 
 # Then, use setdiff to work out which are missing, and install them

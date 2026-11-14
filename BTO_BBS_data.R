@@ -20,7 +20,7 @@ BTO_data$total_count <- rowSums(BTO_data[,c("section_1", "section_2", "section_3
 BTO_totals <- aggregate(BTO_data$total_count, list(BTO_data$year, BTO_data$square, BTO_data$visit, BTO_data$species_code), FUN=sum)
 names(BTO_totals) <- c("year", "square", "visit", "species_code", "total_count")
 
-#### Consolidating Early/Late visits - highest value for each species used - using the max between both runs for each species. 
+#### Consolidating Early/Late visits - highest value for each species used - using the max between both runs for each species. question
 BTO_base_data <- aggregate(BTO_totals$total_count, list(BTO_totals$year, BTO_totals$square, BTO_totals$species_code), FUN=max)
 names(BTO_base_data) <- c("year", "square", "species_code", "total_count")
 
@@ -32,7 +32,6 @@ names(BTO_Species_Richness) <- c("year", "square", "number of species")
 BTO_Species_Richness_Wide <- reshape(BTO_Species_Richness, direction = "wide", idvar = "square", v.names = "number of species", timevar = "year")
 name_order <- c(1, head(order(names(BTO_Species_Richness_Wide)), -1)) #Creates column name order. Sets column 1 to the first position, then removes the last element [head(...)-1] which removes the other 1 element
 BTO_Species_Richness_Wide <- BTO_Species_Richness_Wide[ , name_order] #Reorders the columns
-
 
 # Finding the number of years covered for each square
 Years_covered <- aggregate(BTO_Species_Richness$year, list(BTO_Species_Richness$square), FUN = paste)
@@ -240,3 +239,73 @@ plot(Survey_squares_GB)
 
 # Should mean then be rounded to a whole number? Is a whole number relevant for this? For species richness, no. For 
 # effective number of species, it could do. Best abandon the mean idea for now until I know the intricacies. 
+
+
+
+# Meteorology - different Early/late species list analysis ----
+
+# Meteorology is different for the different runs, early or late. Including both runs would be 
+# more complex. So I shall investigate to see if thats needed. In the first instance, this will
+# be by examining if there are species in the Early run that aren't in the Late, AND vice versa. 
+# If one run has all the birds of the other and a few more, thats ok. If one has more species 
+# than the other, while missing some species from the other, then its a problem. 
+
+
+# Finding the species in each square, separating Early and Late
+BTO_Species_EL <- aggregate(BTO_totals$species_code, list(BTO_totals$year, BTO_totals$square, BTO_totals$visit), FUN = paste)
+names(BTO_Species_EL) <- c("year", "square", "visit", "Species_list")
+
+# Current work plan:
+# Create a difference column for items from x missing in y
+# Then create a difference for items from y missing in x
+# Create an NA count column for those two columns
+# 2 blanks will mean the same birds are present in each, 1 blank will mean one visit has an more species but includes all of the other
+# runs species, and no blanks means different species on both days (bad for this) 
+
+# Create Yearsquare ID
+BTO_Species_EL$YearSquare_ID <- paste0(BTO_Species_EL$year, "_", BTO_Species_EL$square)
+
+# Create a column for the number of visits. currently, each row represents a visit, so the entire column = 1
+BTO_Species_EL$visit_no <- 1
+
+# Aggregate to add up based on YearSquare_ID
+BTO_visitnumbers <- aggregate(BTO_Species_EL$visit_no, list(BTO_Species_EL$YearSquare_ID), FUN=sum)
+
+# We now know 92.1% have two visits, 7.9% only have 1.
+
+# Create a list of double visit Yearsquares
+Double_Visits <- BTO_visitnumbers[BTO_visitnumbers$x == 2, "Group.1"]
+
+BTO_Species_EL_Double <- BTO_Species_EL[BTO_Species_EL$YearSquare_ID %in% Double_Visits, ]
+
+# Finally, a way that works
+library(tidyr)
+BTO_Species_EL_Wide <- data.frame(pivot_wider(BTO_Species_EL_Double, names_from = c("visit"), values_from = "Species_list"))
+
+# set differences don't like it if there are the same entries in each side. it means an empty list, which it won't populate, 
+# therefore leading to an incorrect number of outputs for the new column, therefore not applying. 
+BTO_Species_EL_Wide$E_not_L <- NA
+BTO_Species_EL_Wide$L_not_E <- NA
+
+for(i in 1:nrow(BTO_Species_EL_Wide)){
+
+  Early_list <- unlist(BTO_Species_EL_Wide[i, "E"])
+  Late_list <- unlist(BTO_Species_EL_Wide[i, "L"])
+
+  if(length(Early_list[Early_list %!in% Late_list])){
+    BTO_Species_EL_Wide[i, "E_not_L"] <- 1
+  }
+
+  if(length(Late_list[Late_list %!in% Early_list])){
+    BTO_Species_EL_Wide[i, "L_not_E"] <- 1
+  }
+}
+
+BTO_Species_EL_Wide$unique_both_trip <- BTO_Species_EL_Wide$E_not_L + BTO_Species_EL_Wide$L_not_E
+
+table(BTO_Species_EL_Wide$unique_both_trip)
+
+length(unique(BTO_Species_EL$YearSquare_ID))
+
+nrow(BTO_Species_EL_Wide)
+
