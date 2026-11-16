@@ -34,3 +34,5 @@ writeRaster(clipped_raster_2, "inter_data/land_cover/test_2.tif", format = "GTif
 
 
 clipped_raster$X2017_land_cover_simplified
+
+
