@@ -1,10 +1,17 @@
 message("Starting survey square pre-processing")
 
+# Filter Settings ----
+# Sets the buffer size to 500, unless a different buffer size has already been set by the Main Script
+
+if(!exists("Buffer_size")){
+  Buffer_size <- 500
+}
+
+
 # Checks if the output files exist, and if they don't, the code to create them is run
-if(!file.exists("inter_data/survey_squares/SurvSq_GB_250m.shp") ||
-  !file.exists("inter_data/survey_squares/SurvSq_GB_500m.shp")){
+if(!file.exists(paste0("inter_data/survey_squares/SurvSq_GB_", Buffer_size, "m.shp"))){
   
-  message("buffered shapefile not found in 'inter_data/survey_squares' - generating now")
+  message(paste0("buffered shapefile (", Buffer_size, "m) not found in 'inter_data/survey_squares' - generating now"))
 
   library(sf)
 
@@ -26,13 +33,9 @@ if(!file.exists("inter_data/survey_squares/SurvSq_GB_250m.shp") ||
   # 250m already, aside from at the starts and ends. For most of the route, a 250 buffer will be 
   # similar to the American 500m buffer.
 
-  # Buffering to the equivalent of the american 500m buffer (mostly)
-  buffer_250m <- st_buffer(Survey_squares_GB, 250)
-  write_sf(buffer_250m, "inter_data/survey_squares/SurvSq_GB_250m.shp")
-
-  # Buffering to the equivalent of a 750m buffer (Or a 500m buffer minimum)
-  buffer_500m <- st_buffer(Survey_squares_GB, 500)
-  write_sf(buffer_500m, "inter_data/survey_squares/SurvSq_GB_500m.shp")
+  # Buffering by the buffer amount
+  buffered_squares <- st_buffer(Survey_squares_GB, Buffer_size)
+  write_sf(buffered_squares, paste0("inter_data/survey_squares/SurvSq_GB_",Buffer_size, "m.shp"))
 
   message("buffered shapefiles generated")
 
@@ -41,8 +44,7 @@ if(!file.exists("inter_data/survey_squares/SurvSq_GB_250m.shp") ||
   rm(BTO_data)
   rm(BTO_data_grid_squares)
   rm(Survey_squares_GB) 
-  rm(buffer_250m)
-  rm(buffer_500m)
+  rm(buffered_squares)
 } else {
   message("Buffered shapefiles already present - process complete")
 }

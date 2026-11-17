@@ -5,6 +5,7 @@
 packages <- c(
   "raster", # used in Raster_preprocessing.R and Meteorology_data_preprocessing.R
   "sf", # used in Squares_shapefile_preprocessing.R
+  "here" # Used throughout, to allow cross-OS folder navigation
   )
 
 # Then, use setdiff to work out which are missing, and install them

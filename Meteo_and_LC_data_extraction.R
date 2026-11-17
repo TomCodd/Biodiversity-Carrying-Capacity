@@ -35,6 +35,113 @@ writeRaster(clipped_raster_2, "inter_data/land_cover/test_2.tif", format = "GTif
 
 clipped_raster$X2017_land_cover_simplified
 
+# Filter settings ----
+
+# Sets the buffer size to 500, unless a different buffer size has already been set by the Main Script
+if(!exists("Buffer_size")){
+  Buffer_size <- 500
+}
+
+# Settings in if statement so it can be managed by Main script
+# Options are "min", "max", "mean" 
+if(!exists("Early_Late_Temp_Aggregation")){
+  Early_Late_Temp_Aggregation <- "min"
+}
+
+# Package import ----
+
+library(sf)
+library(raster)
+
+# Starting extraction ----
+
+message("Starting Land Cover and Meteorology data extraction to survey squares")
+
+# Want to check theres a file present, and stop if there is
+# Then want to go through each 
+
+# Wrapping everything in an if statement to stop it being processed if its already done
+if(!file.exists(here:here("inter_data", "combined_location_datasets", paste0("Met_LC_data)", Buffer_size, ".rds")))){
+
+  # SquareYear dataset import & secondary filtering ----
+
+  message("Importing YearSquareMonth Dataset")
+
+  # Reads in the combo of years and squares the BBS uses. File was created in the BTO_BBS_preprocessing.R script
+  YearSquareMonth_dataset <- readRDS(here::here("inter_data", "BTO_BBS", "YearSquareMonth_dataset.rds"))
+
+  # If we want the min or max temp (i.e. from early only or late only), then we can aggregate the months now, by min or max
+  if(Early_Late_Temp_Aggregation %in% c("min", "max")){
+    YearSquareMonth_dataset <- aggregate(YearSquareMonth_dataset$month, list(YearSquareMonth_dataset$year, YearSquareMonth_dataset$square), FUN = Early_Late_Temp_Aggregation)
+    names(YearSquareMonth_dataset) <- c("year", "square", "month")
+  }
+
+  # Shapefile import ----
+  # Import the survey squares of the buffer being analysed
+  survey_squares <- read_sf(paste0("inter_data/survey_squares/SurvSq_GB_", Buffer_size, "m.shp"))
+
+
+  # LC and Meteo loop import and extraction ----
+  # The limiting factor is going to be the land cover datasets, so they will be the selection criteria for the years
+
+  # Creates a list of the simplified land cover files
+  LC_files <- list.files(here::here("inter_data", "land_cover"))
+
+  # Clips them down to the years at the start of the file
+  LC_years <- substr(LC_files, 1, 4)
+
+  # Loops through each year
+  for(i in 1:length(LC_years)){
+      
+    # Creates a copy of the shapefile for this year
+    #year_shapefile <- survey_squares
+
+    # Select the Land Cover dataset for this year
+    Land_Cover <- raster(here::here("inter_data", "land_cover", 
+      paste0(LC_years[i], "_land_cover_simplified.tif")), package = "raster")
+    
+    # Create a list of the months the sueveys took place in for that year
+    months_that_year <- unique(YearSquareMonth_dataset[YearSquareMonth_dataset$year == LC_years[i], "month"])
+
+    # Then, loop through the months
+    for(j in 1:length(months_that_year)){
+
+
+      # Select the Meteorology dataset for this year and month (each band is a different month)
+      monthly_mean_temp <- raster(here::here("inter_data", "Meteorology", 
+      paste0(LC_years[i], "_mean_monthly_temp.tif")), package = "raster", band = months_that_year[j])
+
+      # Extract the squares surveyed that month
+      month_squares <- YearSquareMonth_dataset[YearSquareMonth_dataset$year == LC_years[i] & 
+        YearSquareMonth_dataset$month == months_that_year[j], "square"]
+
+      # Subset the shapefile to those squares
+      month_squares_shp <- survey_squares[survey_squares$PLAN_NO %in% month_squares,]
+
+      # Then, mask to the extent
+      clipped_m_mean_temp_2 <- mask(monthly_mean_temp, month_squares_shp)
+
+      # Can convert rasters to df, then table
+      testing_unlist <- as.data.frame(table(as.data.frame(clipped_m_mean_temp_2)))
+
+      # Then rename to make the code work better
+      names(testing_unlist) <- c("Class", "Freq")
+
+# Then can do maths
+pixel_total <- sum(testing_unlist$Freq)
+
+
+    }
+
+
+ 
+  }
+
+
+
+} else {
+  message(paste0("Combined Met_LC dataset for ", Buffer_size, "m buffer already exists in inter_data/combined_location_datasets"))
+}
 
 
 

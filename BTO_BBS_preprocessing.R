@@ -52,12 +52,32 @@ if(TRUE %in% (BTO_survey_data$year == 2024 &
     BTO_survey_data$t1st == 710),]
 }
 
+# Square/Year dataset creation ----
+# Needed for the Meteo_and_LC_data_extraction script
+
+# First, check if the file exists
+if(!file.exists(here::here("inter_data", "BTO_BBS", "YearSquareMonth_dataset.rds"))){
+  message("Creating YearSquareMonth dataset")
+  
+  # Subsets the BTO_survey_data (because its smaller) to just the years, squares, and dates, and creates a df of unique entries 
+  # for these values
+  YearSquareMonth_dataset <- unique(BTO_survey_data[,c("year", "square", "date")])
+
+  # Then extract the months
+  YearSquareMonth_dataset$month <- as.numeric(format(as.Date(YearSquareMonth_dataset$date, format="%Y-%m-%d"),"%m"))
+
+  # And delete the date column
+  YearSquareMonth_dataset$date <- NULL
+
+  # Then saves them
+  saveRDS(YearSquareMonth_dataset, here::here("inter_data", "BTO_BBS", "YearSquareMonth_dataset.rds"))
+  rm("YearSquareMonth_dataset")
+} else {
+  message("YearSquare dataset already present - skipping")
+}
+
 
 # Data Filtering - Both Visits ----
-
-# Not in function
-# https://stackoverflow.com/questions/38351820/negation-of-in-in-r
-`%!in%` = Negate(`%in%`) 
 
 if(Filter_By_Both_Visits == TRUE){
   # Currently, we are only looking at entries with both an early run and a late run, and the full 10 segments in each.

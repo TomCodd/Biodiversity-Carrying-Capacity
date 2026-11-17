@@ -3,14 +3,23 @@
 
 # 1 - Filter settings ----
 
-# if TRUE, only includes surveys with both visits present
+# if TRUE, only includes surveys with both visits present (BTO_BBS_preprocessing.R)
 Filter_By_Both_Visits <- TRUE
 
-# if TRUE, allows filtering by segment
+# if TRUE, allows filtering by segment (BTO_BBS_preprocessing.R)
 Filter_By_Segments <- TRUE
 
-# Set the minimum number of completed segments
+# Set the minimum number of completed segments (BTO_BBS_preprocessing.R)
 Min_Completed_Sections <- 10
+
+# Set the buffer size to process (in meters). i.e. how much the survey squares are buffered by, and the data is extracted from
+# (Squares_shapefile_preprocessing.R, Meteo_and_LC_data_extraction.R)
+Buffer_size <- 500
+
+# Sets how the temperature is aggregated. Options are "min", "max", "mean". min takes the date from the first visit (which is usually
+# in the more variable season, and more likely to be spring, where the breeding activity is highest), max is the latest, mean is the 
+# mean temperature between the two. However, some of these visits are 2-3 months apart, so the average might be odd. 
+Early_Late_Temp_Aggregation <- "min"
 
 # 2 - Package Checker ----
 # a script to make sure all required packages are present, and install them if they aren't

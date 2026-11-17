@@ -39,3 +39,5 @@ for(i in 1:length(file_list)){
     message(paste0("Meteorology data from ", year, " already processed - skipping"))
   }
 }
+
+rm(list = c("file_list", "i", "weather_brick", "year"))
