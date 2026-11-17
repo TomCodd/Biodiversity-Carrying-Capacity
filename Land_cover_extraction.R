@@ -4,7 +4,7 @@ library(sf)
 library(raster)
 
 # Reads in a subsetted, buffered shapefile, prepared in script "Squares_shapefile_preprocessing.R"
-BBS_Survey_Squares <- read_sf("inter_data/survey_squares/SurvSq_GB_250m.shp")
+BBS_Survey_Squares <- read_sf("inter_data/survey_squares/SurvSq_GB_500m.shp")
 
 # Reads in a simplified raster, prepared in script "Raster_preprocessing.R"
 Land_Cover_2017 <- raster("inter_data/land_cover/2017_land_cover_simplified.tif", package = "raster")
@@ -34,5 +34,7 @@ writeRaster(clipped_raster_2, "inter_data/land_cover/test_2.tif", format = "GTif
 
 
 clipped_raster$X2017_land_cover_simplified
+
+
 
 

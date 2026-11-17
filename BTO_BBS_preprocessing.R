@@ -177,3 +177,4 @@ names(BTO_base_data) <- c("YearSquare_ID", "year", "square", "species_code", "to
 
 # yeah - the only difference is two year data has more entries, as you'd expect from the more forgiving filtering requirements.
 
+load("/Users/tomcodd/Documents/GitHub/USBBS_Biodiversity_LandCover_Delays/USBBS_data/model_ready_data/3years_x_timepoint/data_mean_segment_500.rda")

@@ -28,3 +28,7 @@ source("Raster_preprocessing.R")
 # where the survey squares are extracted from the UK grid map, buffered, and saved.
 source("Squares_shapefile_preprocessing.R")
 
+# 6 - Meteorology dataset processing ----
+# where the Meteorology datasets from the UK Met office are converted to a tif and saved.
+source("Meteorology_data_preprocessing")
+
