@@ -1,6 +1,10 @@
 # Filter settings ----
 
-# Settings in if statement so can be managed by Main script
+# Settings in if statements so they can be managed by Main Script
+if(!exists("Select_Months")){
+  Select_Months <- c(4, 5, 6)
+}
+
 if(!exists("Filter_By_Both_Visits")){
   Filter_By_Both_Visits <- TRUE
 }
@@ -75,6 +79,8 @@ if(!file.exists(here::here("inter_data", "BTO_BBS", "YearSquareMonth_dataset.rds
 } else {
   message("YearSquare dataset already present - skipping")
 }
+
+# Data Filtering - Selecting Months ----
 
 
 # Data Filtering - Both Visits ----

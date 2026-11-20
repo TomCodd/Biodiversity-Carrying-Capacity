@@ -45,7 +45,7 @@ if(!exists("Buffer_size")){
 # Settings in if statement so it can be managed by Main script
 # Options are "min", "max", "mean" 
 if(!exists("Early_Late_Temp_Aggregation")){
-  Early_Late_Temp_Aggregation <- "min"
+  Early_Late_Temp_Aggregation <- "mean"
 }
 
 # Package import ----
@@ -61,7 +61,7 @@ message("Starting Land Cover and Meteorology data extraction to survey squares")
 # Then want to go through each 
 
 # Wrapping everything in an if statement to stop it being processed if its already done
-if(!file.exists(here:here("inter_data", "combined_location_datasets", paste0("Met_LC_data)", Buffer_size, ".rds")))){
+if(!file.exists(here:here("inter_data", "combined_location_datasets", paste0("Met_LC_data", Buffer_size, ".rds")))){
 
   # SquareYear dataset import & secondary filtering ----
 
@@ -80,7 +80,6 @@ if(!file.exists(here:here("inter_data", "combined_location_datasets", paste0("Me
   # Import the survey squares of the buffer being analysed
   survey_squares <- read_sf(paste0("inter_data/survey_squares/SurvSq_GB_", Buffer_size, "m.shp"))
 
-
   # LC and Meteo loop import and extraction ----
   # The limiting factor is going to be the land cover datasets, so they will be the selection criteria for the years
 
@@ -89,6 +88,8 @@ if(!file.exists(here:here("inter_data", "combined_location_datasets", paste0("Me
 
   # Clips them down to the years at the start of the file
   LC_years <- substr(LC_files, 1, 4)
+
+  LC_years <- "2015"
 
   # Loops through each year
   for(i in 1:length(LC_years)){
@@ -103,9 +104,12 @@ if(!file.exists(here:here("inter_data", "combined_location_datasets", paste0("Me
     # Create a list of the months the sueveys took place in for that year
     months_that_year <- unique(YearSquareMonth_dataset[YearSquareMonth_dataset$year == LC_years[i], "month"])
 
+    # Then create a df with just the years and squares in
+    year_temps <- data.frame(matrix(ncol = 3, nrow = 0))
+    colnames(year_temps) <- c('square', 'year', 'temp')
+
     # Then, loop through the months
     for(j in 1:length(months_that_year)){
-
 
       # Select the Meteorology dataset for this year and month (each band is a different month)
       monthly_mean_temp <- raster(here::here("inter_data", "Meteorology", 
@@ -118,30 +122,78 @@ if(!file.exists(here:here("inter_data", "combined_location_datasets", paste0("Me
       # Subset the shapefile to those squares
       month_squares_shp <- survey_squares[survey_squares$PLAN_NO %in% month_squares,]
 
-      # Then, mask to the extent
+      # Then, mask the meteorology file for this month to the extent (masking saves ~8s, or ~22% time)
       clipped_m_mean_temp_2 <- mask(monthly_mean_temp, month_squares_shp)
 
-      # Can convert rasters to df, then table
-      testing_unlist <- as.data.frame(table(as.data.frame(clipped_m_mean_temp_2)))
+      # Then extract the data
+      extract_temp_test <- extract(clipped_m_mean_temp_2, month_squares_shp)
 
-      # Then rename to make the code work better
-      names(testing_unlist) <- c("Class", "Freq")
+      # average (mean) it
+      extract_temp_test_mean <- lapply(extract_temp_test, FUN=mean, na.rm = TRUE)
 
-# Then can do maths
-pixel_total <- sum(testing_unlist$Freq)
+      #Then apply to the shapefile
+      month_squares_shp$ext_temp <- unlist(extract_temp_test_mean)
+      
+      # Test temp merge and export
+      # write_sf(month_squares_shp, paste0("inter_data/Test_data_extraction",Buffer_size, "m.shp"))
+      # Seems to be working!
 
+      # Creates a df of the values
+      monthly_contribution <- data.frame(square = month_squares_shp$PLAN_NO, year = rep.int(LC_years[i], nrow(month_squares_shp)), temp = month_squares_shp$ext_temp)
 
+      year_temps <- rbind(year_temps, monthly_contribution)
     }
-
-
- 
   }
-
-
-
 } else {
   message(paste0("Combined Met_LC dataset for ", Buffer_size, "m buffer already exists in inter_data/combined_location_datasets"))
 }
 
 
 
+times <- c()
+for( i in 1:3){
+  time_1 <- Sys.time()
+
+  extract_temp_test <- extract(clipped_m_mean_temp_2, month_squares_shp)
+
+
+  # method goes here
+
+  time_2 <- Sys.time()
+  times <- c(times, time_2-time_1)
+}
+
+message(paste0("Time taken: ", mean(times)))
+
+
+
+times <- c()
+for( i in 1:3){
+  time_1 <- Sys.time()
+
+  extract_temp_test <- extract(monthly_mean_temp, month_squares_shp)
+
+
+  # method goes here
+
+  time_2 <- Sys.time()
+  times <- c(times, time_2-time_1)
+}
+
+message(paste0("Time taken: ", mean(times)))
+
+
+
+times <- c()
+for( i in 1:3){
+  time_1 <- Sys.time()
+
+
+
+      clipped_m_mean_temp_2 <- mask(monthly_mean_temp, month_squares_shp)
+    # method goes here
+
+  time_2 <- Sys.time()
+  times <- c(times, time_2-time_1)
+}
+  

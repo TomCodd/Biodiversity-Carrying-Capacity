@@ -3,6 +3,9 @@
 
 # 1 - Filter settings ----
 
+# Select the month numbers for the months we want to study - 4, 5, 6 is April, May, June. 1:8 will include all months.
+Select_Months <- c(4, 5, 6)
+
 # if TRUE, only includes surveys with both visits present (BTO_BBS_preprocessing.R)
 Filter_By_Both_Visits <- TRUE
 
