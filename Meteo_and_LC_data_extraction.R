@@ -4,10 +4,10 @@ library(sf)
 library(raster)
 
 # Reads in a subsetted, buffered shapefile, prepared in script "Squares_shapefile_preprocessing.R"
-BBS_Survey_Squares <- read_sf("inter_data/survey_squares/SurvSq_GB_500m.shp")
+BBS_Survey_Squares <- read_sf(here::here("inter_data", "survey_squares", "SurvSq_GB_500m.shp"))
 
 # Reads in a simplified raster, prepared in script "Raster_preprocessing.R"
-Land_Cover_2017 <- raster("inter_data/land_cover/2017_land_cover_simplified.tif", package = "raster")
+Land_Cover_2017 <- raster(here::here("inter_data", "land_cover", "2017_land_cover_simplified.tif"), package = "raster")
 
 # Creates a test shapefile to experiment with. 1 is the scilly isles, which is problematic - trying 1000
 test_shapefile <- BBS_Survey_Squares[1000,]
@@ -30,7 +30,7 @@ pixel_total <- sum(testing_unlist$Freq)
 
 
 
-writeRaster(clipped_raster_2, "inter_data/land_cover/test_2.tif", format = "GTiff", overwrite = TRUE)
+writeRaster(clipped_raster_2, here::here("inter_data", "land_cover", "test_2.tif"), format = "GTiff", overwrite = TRUE)
 
 
 clipped_raster$X2017_land_cover_simplified
@@ -45,7 +45,7 @@ if(!exists("Buffer_size")){
 # Settings in if statement so it can be managed by Main script
 # Options are "min", "max", "mean" 
 if(!exists("Early_Late_Temp_Aggregation")){
-  Early_Late_Temp_Aggregation <- "mean"
+  Early_Late_Temp_Aggregation <- "min"
 }
 
 # Package import ----
@@ -77,10 +77,14 @@ if(!file.exists(here:here("inter_data", "combined_location_datasets", paste0("Me
   }
 
   # Shapefile import ----
-  # Import the survey squares of the buffer being analysed
-  survey_squares <- read_sf(paste0("inter_data/survey_squares/SurvSq_GB_", Buffer_size, "m.shp"))
 
-  # LC and Meteo loop import and extraction ----
+  # First, need to find the file name
+  shapefile_file_name <- paste0("SurvSq_GB_", Buffer_size, "m.shp")
+
+  # Then import the survey squares of the buffer being analysed
+  survey_squares <- read_sf(here::here("inter_data", "survey_squares", shapefile_file_name))
+
+  # LC and Meteo extraction loop setup ----
   # The limiting factor is going to be the land cover datasets, so they will be the selection criteria for the years
 
   # Creates a list of the simplified land cover files
@@ -89,19 +93,31 @@ if(!file.exists(here:here("inter_data", "combined_location_datasets", paste0("Me
   # Clips them down to the years at the start of the file
   LC_years <- substr(LC_files, 1, 4)
 
-  LC_years <- "2015"
-
   # Loops through each year
   for(i in 1:length(LC_years)){
-      
-    # Creates a copy of the shapefile for this year
-    #year_shapefile <- survey_squares
+
+    # LC extraction ----
 
     # Select the Land Cover dataset for this year
     Land_Cover <- raster(here::here("inter_data", "land_cover", 
       paste0(LC_years[i], "_land_cover_simplified.tif")), package = "raster")
     
-    # Create a list of the months the sueveys took place in for that year
+    squares_used_this_year <- unique(YearSquareMonth_dataset[YearSquareMonth_dataset$year == LC_years[i], "square"])
+    
+    # Subset the shapefile to those squares
+    year_squares_shp <- survey_squares[survey_squares$PLAN_NO %in% squares_used_this_year,]
+    
+    # Then, mask the LC file for this year to the extent (masking saves ~8s, or ~22% time)
+    clipped_LC <- mask(Land_Cover, year_squares_shp)
+
+    # Then extract the data
+    extracted_LC <- extract(clipped_LC, year_squares_shp)
+
+
+
+
+
+    # Create a list of the months the surveys took place in for that year
     months_that_year <- unique(YearSquareMonth_dataset[YearSquareMonth_dataset$year == LC_years[i], "month"])
 
     # Then create a df with just the years and squares in
@@ -143,6 +159,19 @@ if(!file.exists(here:here("inter_data", "combined_location_datasets", paste0("Me
 
       year_temps <- rbind(year_temps, monthly_contribution)
     }
+  
+    # Then, we need to do the aggregation if "mean" aggregation was used
+    if(Early_Late_Temp_Aggregation == "mean"){
+      year_temps <- aggregate(year_temps$temp, list(year_temps$year, year_temps$square), FUN = Early_Late_Temp_Aggregation)
+      names(year_temps) <- c("year", "square", "temp")
+    }
+
+
+
+
+
+    
+
   }
 } else {
   message(paste0("Combined Met_LC dataset for ", Buffer_size, "m buffer already exists in inter_data/combined_location_datasets"))

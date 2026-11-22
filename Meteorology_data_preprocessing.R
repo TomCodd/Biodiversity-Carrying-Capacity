@@ -19,7 +19,7 @@ for(i in 1:length(file_list)){
 
   file_name <- paste0(year, "_mean_monthly_temp.tif")
 
-  # Wrap it in a loop for repeatability - doesn't run if the data already exists 
+  # Wrap it in an if statement for repeatability - doesn't run if the data already exists 
   if(!file.exists(here::here("inter_data", "Meteorology", file_name))){
 
     message(paste0("Processing meteorology data from ", year))
