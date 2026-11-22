@@ -23,8 +23,8 @@ if(!exists("Comparison_Years")){
 
 # Data import ----
 
-BTO_data <- read.csv("data/BTO_BBS/BTO_BBS_bird_dataset.csv") # Reads in Breeding Bird data
-BTO_survey_data <- read.csv("data/BTO_BBS/BBS_visit_dataset.csv") # Reads in Breeding Bird visit data
+BTO_data <- read.csv(here::here("data", "BTO_BBS", "BTO_BBS_bird_dataset.csv")) # Reads in Breeding Bird data
+BTO_survey_data <- read.csv(here::here("data", "BTO_BBS", "BBS_visit_dataset.csv")) # Reads in Breeding Bird visit data
 
 # Data Integrity alterations ----
 
@@ -81,6 +81,34 @@ if(!file.exists(here::here("inter_data", "BTO_BBS", "YearSquareMonth_dataset.rds
 }
 
 # Data Filtering - Selecting Months ----
+
+# Makes sure that filtering is needed first of all - ignores if all 8 months are included
+if(length(intersect(Select_Months, c(1:8))) == 8){
+} else {
+  message("Starting filtering by month")
+  # Plan is to find the surveys that fall outside those months, extract YearSquareVisit ID's, then omit
+  
+  # Then extract the months
+  BTO_survey_data$month <- as.numeric(format(as.Date(BTO_survey_data$date, format="%Y-%m-%d"),"%m"))
+
+  # Then find the visits that we want to keep
+  BTO_survey_data <- BTO_survey_data[BTO_survey_data$month %in% Select_Months,]
+
+  # Then find the ID's to keep - create a YearSquareVisit ID
+  BTO_survey_data$YSV_ID <- paste0(BTO_survey_data$year, "_", BTO_survey_data$square, "_", BTO_survey_data$visit)
+  
+  # Then mimic the YearSquareVisit ID in the actual dataset
+  BTO_data$YSV_ID <- paste0(BTO_data$year, "_", BTO_data$square, "_", BTO_data$visit)
+
+  # Then filter the dataset
+  BTO_data <- BTO_data[BTO_data$YSV_ID %in% BTO_survey_data$YSV_ID,]
+  
+  # Then tidy up
+  BTO_data$YSV_ID <- NULL
+  BTO_survey_data$YSV_ID <- NULL
+  BTO_survey_data$month <- NULL
+  
+}
 
 
 # Data Filtering - Both Visits ----

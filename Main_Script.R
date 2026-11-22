@@ -6,10 +6,10 @@
 # Select the month numbers for the months we want to study - 4, 5, 6 is April, May, June. 1:8 will include all months.
 Select_Months <- c(4, 5, 6)
 
-# if TRUE, only includes surveys with both visits present (BTO_BBS_preprocessing.R)
+# TRUE or FALSE. If TRUE, only includes surveys with both visits present (BTO_BBS_preprocessing.R)
 Filter_By_Both_Visits <- TRUE
 
-# if TRUE, allows filtering by segment (BTO_BBS_preprocessing.R)
+# TRUE or FALSE. If TRUE, allows filtering by segment (BTO_BBS_preprocessing.R)
 Filter_By_Segments <- TRUE
 
 # Set the minimum number of completed segments (BTO_BBS_preprocessing.R)
@@ -19,7 +19,7 @@ Min_Completed_Sections <- 10
 # (Squares_shapefile_preprocessing.R, Meteo_and_LC_data_extraction.R)
 Buffer_size <- 500
 
-# Sets how the temperature is aggregated. Options are "min", "max", "mean". min takes the date from the first visit (which is usually
+# Options are "min", "max", "mean". Sets how the temperature is aggregated. min takes the date from the first visit (which is usually
 # in the more variable season, and more likely to be spring, where the breeding activity is highest), max is the latest, mean is the 
 # mean temperature between the two. However, some of these visits are 2-3 months apart, so the average might be odd. 
 Early_Late_Temp_Aggregation <- "min"
