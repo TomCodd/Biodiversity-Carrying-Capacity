@@ -15,13 +15,14 @@ if(!file.exists(here::here("inter_data", "survey_squares", file_name))){
   message(paste0("buffered shapefile (", Buffer_size, "m) not found in 'inter_data/survey_squares' - generating now"))
 
   library(sf)
+  library(tibble)
 
   ##  Data reading
-  BTO_data <- read.csv(here::here("data", "BTO_BBS_bird_dataset.csv")) # Reads in Breeding Bird data
+  BTO_survey_data <- read.csv(here::here("data", "BTO_BBS", "BBS_visit_dataset.csv")) # Reads in Breeding Bird visit data
   GB_grid <- read_sf(here::here("data", "OS_Grid", "gb-grids_6517532", "1km_grid_region.shp")) # Reads in OS Grid data
 
   ##  Data checks
-  BTO_data_grid_squares <- unique(BTO_data$square) # Creates list of the squares used in BBS
+  BTO_data_grid_squares <- unique(BTO_survey_data$square) # Creates list of the squares used in BBS
 
   ## Data Selection 
   # Subset the grid squares to include only the relevant ones
@@ -47,6 +48,6 @@ if(!file.exists(here::here("inter_data", "survey_squares", file_name))){
   rm(Survey_squares_GB) 
   rm(buffered_squares)
   rm(file_name)
-}  else {
+} else {
   message("Buffered shapefiles already present - process complete")
- }
+}

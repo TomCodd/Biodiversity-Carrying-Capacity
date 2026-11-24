@@ -85,7 +85,7 @@ conversion_matrix_2007 <- matrix(
 )
 
 # The CEH data classification uses 21 different classes for 2015, and 2017 - 2024. Must group them accordingly, through the 
-# creation of a translation matrix for the raster::reclassify function. Each row covers the old value, followed by the new.
+# creation of a translation matrix for the terra::classify function. Each row covers the old value, followed by the new.
 
 conversion_matrix_2015 <- matrix(
   c(
@@ -127,19 +127,22 @@ if(!file.exists(here::here("inter_data", "land_cover", "2000_land_cover_simplifi
 
   message("'2000_land_cover_simplified.tif' not found in 'inter_data/land_cover' - generating now")
 
-  library(raster)
+  library(terra)
 
   # Then this is applied - first the original raster data is read in
-  data_2000 <- raster(here::here("data", "Land_Cover", "lcm-2000-25m_6513786", "gb25_r1.tif"), package = "raster")
+  data_2000 <- rast(here::here("data", "Land_Cover", "lcm-2000-25m_6513786", "gb25_r1.tif"))
+
+  # Check the projection
+  crs(data_2000)  <- "epsg:27700"
 
   # Then it is reclassified
-  reclassified_2000 <- reclassify(data_2000, conversion_matrix_2000)
+  reclassified_2000 <- classify(data_2000, conversion_matrix_2000)
 
   # And then it is written to a new intermediate file
-  writeRaster(reclassified_2000, here::here("inter_data", "land_cover", "2000_land_cover_simplified.tif"), format = "GTiff", overwrite = TRUE)
+  terra::writeRaster(reclassified_2000, here::here("inter_data", "land_cover", "2000_land_cover_simplified.tif"), overwrite = TRUE)
   
   # This process creates large temp files - now that the output is saved, this clears them.  
-  raster::removeTmpFiles(0)
+  terra::tmpFiles(remove = TRUE)
 
   message("'2000_land_cover_simplified.tif' generated")
 
@@ -158,19 +161,22 @@ if(!file.exists(here::here("inter_data", "land_cover", "2007_land_cover_simplifi
 
   message("'2007_land_cover_simplified.tif' not found in 'inter_data/land_cover' - generating now")
 
-  library(raster)
+  library(terra)
 
   # Then this is applied - first the original raster data is read in
-  data_2007 <- raster(here::here("data", "Land_Cover", "lcm-2007-25m_6513787", "lcm2007_25m_gb.tif"), package = "raster")
+  data_2007 <- rast(here::here("data", "Land_Cover", "lcm-2007-25m_6513787", "lcm2007_25m_gb.tif"))
+
+  # Check the projection
+  crs(data_2007)  <- "epsg:27700"
 
   # Then it is reclassified
-  reclassified_2007 <- reclassify(data_2007, conversion_matrix_2007)
+  reclassified_2007 <- classify(data_2007, conversion_matrix_2007)
 
   # And then it is written to a new intermediate file
-  writeRaster(reclassified_2007, here::here("inter_data", "land_cover", "2007_land_cover_simplified.tif"), format = "GTiff", overwrite = TRUE)
+  terra::writeRaster(reclassified_2007, here::here("inter_data", "land_cover", "2007_land_cover_simplified.tif"), overwrite = TRUE)
 
   # This process creates large temp files - now that the output is saved, this clears them.  
-  raster::removeTmpFiles(0)
+  terra::tmpFiles(remove = TRUE)
 
   message("'2007_land_cover_simplified.tif' generated")
 
@@ -188,19 +194,22 @@ if(!file.exists(here::here("inter_data", "land_cover", "2015_land_cover_simplifi
 
   message("'2015_land_cover_simplified.tif' not found in 'inter_data/land_cover' - generating now")
 
-  library(raster)
+  library(terra)
 
   # Then this is applied - first the original raster data is read in
-  data_2015 <- raster(here::here("data", "Land_Cover/", "cm-2015-25m_6513788", "lcm2015gb25m.tif", package = "raster"))
+  data_2015 <- rast(here::here("data", "Land_Cover/", "cm-2015-25m_6513788", "lcm2015gb25m.tif"))
+
+  # Check the projection
+  crs(data_2015)  <- "epsg:27700"
 
   # Then it is reclassified
-  reclassified_2015 <- reclassify(data_2015, conversion_matrix_2015)
+  reclassified_2015 <- classify(data_2015, conversion_matrix_2015)
 
   # And then it is written to a new intermediate file
-  writeRaster(reclassified_2015, here::here("inter_data", "land_cover", "2015_land_cover_simplified.tif", format = "GTiff", overwrite = TRUE))
+  terra::writeRaster(reclassified_2015, here::here("inter_data", "land_cover", "2015_land_cover_simplified.tif", overwrite = TRUE))
 
   # This process creates large temp files - now that the output is saved, this clears them.  
-  raster::removeTmpFiles(0)
+  terra::tmpFiles(remove = TRUE)
 
   message("'2015_land_cover_simplified.tif' generated")
  
@@ -219,19 +228,22 @@ if(!file.exists(here::here("inter_data", "land_cover", "2017_land_cover_simplifi
 
   message("'2017_land_cover_simplified.tif' not found in 'inter_data/land_cover' - generating now")
 
-  library(raster)
+  library(terra)
 
   # Then this is applied - first the original raster data is read in
-  data_2017 <- raster(here::here("data", "Land_Cover", "lcm-2017-25m_6513789", "gb2017lcm25m.tif", package = "raster"))
+  data_2017 <- rast(here::here("data", "Land_Cover", "lcm-2017-25m_6513789", "gb2017lcm25m.tif"))
+
+  # Check the projection
+  crs(data_2017)  <- "epsg:27700"
 
   # Then it is reclassified
-  reclassified_2017 <- reclassify(data_2017, conversion_matrix_2015)
+  reclassified_2017 <- classify(data_2017, conversion_matrix_2015)
 
   # And then it is written to a new intermediate file
-  writeRaster(reclassified_2017, here::here("inter_data", "land_cover", "2017_land_cover_simplified.tif"), format = "GTiff", overwrite = TRUE)
+  terra::writeRaster(reclassified_2017, here::here("inter_data", "land_cover", "2017_land_cover_simplified.tif"), overwrite = TRUE)
 
   # This process creates large temp files - now that the output is saved, this clears them.  
-  raster::removeTmpFiles(0)
+  terra::tmpFiles(remove = TRUE)
 
   message("'2017_land_cover_simplified.tif' generated")
 
@@ -250,19 +262,22 @@ if(!file.exists(here::here("inter_data", "land_cover", "2018_land_cover_simplifi
 
   message("'2018_land_cover_simplified.tif' not found in 'inter_data/land_cover' - generating now")
 
-  library(raster)
+  library(terra)
 
   # Then this is applied - first the original raster data is read in
-  data_2018 <- raster(here::here("data", "Land_Cover", "lcm-2018-25m_6513790", "gb2018lcm25m.tif"), package = "raster")
+  data_2018 <- rast(here::here("data", "Land_Cover", "lcm-2018-25m_6513790", "gb2018lcm25m.tif"))
+
+  # Check the projection
+  crs(data_2018)  <- "epsg:27700"
 
   # Then it is reclassified
-  reclassified_2018 <- reclassify(data_2018, conversion_matrix_2015)
+  reclassified_2018 <- classify(data_2018, conversion_matrix_2015)
 
   # And then it is written to a new intermediate file
-  writeRaster(reclassified_2018, here::here("inter_data", "land_cover", "2018_land_cover_simplified.tif"), format = "GTiff", overwrite = TRUE)
+  terra::writeRaster(reclassified_2018, here::here("inter_data", "land_cover", "2018_land_cover_simplified.tif"), overwrite = TRUE)
 
   # This process creates large temp files - now that the output is saved, this clears them.  
-  raster::removeTmpFiles(0)
+  terra::tmpFiles(remove = TRUE)
 
   message("'2018_land_cover_simplified.tif' generated")
 
@@ -281,19 +296,22 @@ if(!file.exists(here::here("inter_data", "land_cover", "2019_land_cover_simplifi
 
   message("'2019_land_cover_simplified.tif' not found in 'inter_data/land_cover' - generating now")
 
-  library(raster)
+  library(terra)
 
   # Then this is applied - first the original raster data is read in
-  data_2019 <- raster(here::here("data", "Land_Cover", "lcm-2019-25m_6513791", "gb2019lcm25m.tif"), package = "raster")
+  data_2019 <- rast(here::here("data", "Land_Cover", "lcm-2019-25m_6513791", "gb2019lcm25m.tif"))
+
+  # Check the projection
+  crs(data_2019)  <- "epsg:27700"
 
   # Then it is reclassified
-  reclassified_2019 <- reclassify(data_2019, conversion_matrix_2015)
+  reclassified_2019 <- classify(data_2019, conversion_matrix_2015)
 
   # And then it is written to a new intermediate file
-  writeRaster(reclassified_2019, here::here("inter_data", "land_cover", "2019_land_cover_simplified.tif"), format = "GTiff", overwrite = TRUE)
+  terra::writeRaster(reclassified_2019, here::here("inter_data", "land_cover", "2019_land_cover_simplified.tif"), overwrite = TRUE)
 
   # This process creates large temp files - now that the output is saved, this clears them.  
-  raster::removeTmpFiles(0)
+  terra::tmpFiles(remove = TRUE)
 
   message("'2019_land_cover_simplified.tif' generated")
 
@@ -312,19 +330,22 @@ if(!file.exists(here::here("inter_data", "land_cover", "2020_land_cover_simplifi
 
   message("'2020_land_cover_simplified.tif' not found in 'inter_data/land_cover' - generating now")
 
-  library(raster)
+  library(terra)
 
   # Then this is applied - first the original raster data is read in
-  data_2020 <- raster(here::here("data", "Land_Cover", "lcm-2020-25m_6513792", "gb2020lcm25m.tif"), package = "raster")
+  data_2020 <- rast(here::here("data", "Land_Cover", "lcm-2020-25m_6513792", "gb2020lcm25m.tif"))
+
+  # Check the projection
+  crs(data_2020)  <- "epsg:27700"
 
   # Then it is reclassified
-  reclassified_2020 <- reclassify(data_2020, conversion_matrix_2015)
+  reclassified_2020 <- classify(data_2020, conversion_matrix_2015)
 
   # And then it is written to a new intermediate file
-  writeRaster(reclassified_2020, here::here("inter_data", "land_cover", "2020_land_cover_simplified.tif"), format = "GTiff", overwrite = TRUE)
+  terra::writeRaster(reclassified_2020, here::here("inter_data", "land_cover", "2020_land_cover_simplified.tif"), overwrite = TRUE)
 
   # This process creates large temp files - now that the output is saved, this clears them.  
-  raster::removeTmpFiles(0)
+  terra::tmpFiles(remove = TRUE)
 
   message("'2020_land_cover_simplified.tif' generated")
 
@@ -343,19 +364,22 @@ if(!file.exists(here::here("inter_data", "land_cover", "2021_land_cover_simplifi
 
   message("'2021_land_cover_simplified.tif' not found in 'inter_data/land_cover' - generating now")
 
-  library(raster)
+  library(terra)
 
   # Then this is applied - first the original raster data is read in
-  data_2021 <- raster(here::here("data", "Land_Cover", "lcm-2021-25m_6513793", "gblcm25m2021.tif"), package = "raster")
+  data_2021 <- rast(here::here("data", "Land_Cover", "lcm-2021-25m_6513793", "gblcm25m2021.tif"))
+
+  # Check the projection
+  crs(data_2021)  <- "epsg:27700"
 
   # Then it is reclassified
-  reclassified_2021 <- reclassify(data_2021, conversion_matrix_2015)
+  reclassified_2021 <- classify(data_2021, conversion_matrix_2015)
 
   # And then it is written to a new intermediate file
-  writeRaster(reclassified_2021, here::here("inter_data", "land_cover", "2021_land_cover_simplified.tif"), format = "GTiff", overwrite = TRUE)
+  terra::writeRaster(reclassified_2021, here::here("inter_data", "land_cover", "2021_land_cover_simplified.tif"), overwrite = TRUE)
 
   # This process creates large temp files - now that the output is saved, this clears them.  
-  raster::removeTmpFiles(0)
+  terra::tmpFiles(remove = TRUE)
 
   message("'2021_land_cover_simplified.tif' generated")
 
@@ -374,19 +398,22 @@ if(!file.exists(here::here("inter_data", "land_cover", "2022_land_cover_simplifi
 
   message("'2022_land_cover_simplified.tif' not found in 'inter_data/land_cover' - generating now")
 
-  library(raster)
+  library(terra)
 
   # Then this is applied - first the original raster data is read in
-  data_2022 <- raster(here::here("data", "Land_Cover", "lcm-2022-25m_6513794", "gblcm2022_25m.tif"), package = "raster")
+  data_2022 <- rast(here::here("data", "Land_Cover", "lcm-2022-25m_6513794", "gblcm2022_25m.tif"))
+
+  # Check the projection
+  crs(data_2022)  <- "epsg:27700"
 
   # Then it is reclassified
-  reclassified_2022 <- reclassify(data_2022, conversion_matrix_2015)
+  reclassified_2022 <- classify(data_2022, conversion_matrix_2015)
 
   # And then it is written to a new intermediate file
-  writeRaster(reclassified_2022, here::here("inter_data", "land_cover", "2022_land_cover_simplified.tif"), format = "GTiff", overwrite = TRUE)
+  terra::writeRaster(reclassified_2022, here::here("inter_data", "land_cover", "2022_land_cover_simplified.tif"), overwrite = TRUE)
 
   # This process creates large temp files - now that the output is saved, this clears them.  
-  raster::removeTmpFiles(0)
+  terra::tmpFiles(remove = TRUE)
 
   message("'2022_land_cover_simplified.tif' generated")
 
@@ -405,19 +432,22 @@ if(!file.exists(here::here("inter_data", "land_cover", "2023_land_cover_simplifi
 
   message("'2023_land_cover_simplified.tif' not found in 'inter_data/land_cover' - generating now")
 
-  library(raster)
+  library(terra)
 
   # Then this is applied - first the original raster data is read in
-  data_2023 <- raster(here::here("data", "Land_Cover", "lcm-2023-25m_6513795", "gblcm2023_25m.tif"), package = "raster")
+  data_2023 <- rast(here::here("data", "Land_Cover", "lcm-2023-25m_6513795", "gblcm2023_25m.tif"))
+
+  # Check the projection
+  crs(data_2023)  <- "epsg:27700"
 
   # Then it is reclassified
-  reclassified_2023 <- reclassify(data_2023, conversion_matrix_2015)
+  reclassified_2023 <- classify(data_2023, conversion_matrix_2015)
 
   # And then it is written to a new intermediate file
-  writeRaster(reclassified_2023, here::here("inter_data", "land_cover", "2023_land_cover_simplified.tif"), format = "GTiff", overwrite = TRUE)
+  terra::writeRaster(reclassified_2023, here::here("inter_data", "land_cover", "2023_land_cover_simplified.tif"), overwrite = TRUE)
 
   # This process creates large temp files - now that the output is saved, this clears them.  
-  raster::removeTmpFiles(0)
+  terra::tmpFiles(remove = TRUE)
 
   message("'2023_land_cover_simplified.tif' generated")
 
@@ -436,19 +466,22 @@ if(!file.exists(here::here("inter_data", "land_cover", "2024_land_cover_simplifi
 
   message("'2024_land_cover_simplified.tif' not found in 'inter_data/land_cover' - generating now")
 
-  library(raster)
+  library(terra)
 
   # First the original raster data is read in
-  data_2024 <- raster(here::here("data", "Land_Cover", "lcm-2024-25m_6513796", "gblcm2024_25m.tif"), package = "raster")
+  data_2024 <- rast(here::here("data", "Land_Cover", "lcm-2024-25m_6513796", "gblcm2024_25m.tif"))
+
+  # Check the projection
+  crs(data_2024)  <- "epsg:27700"
 
   # Then it is reclassified
-  reclassified_2024 <- reclassify(data_2024, conversion_matrix_2015)
+  reclassified_2024 <- classify(data_2024, conversion_matrix_2015)
 
   # And then it is written to a new intermediate file
-  writeRaster(reclassified_2024, here::here("inter_data", "land_cover", "2024_land_cover_simplified.tif"), format = "GTiff", overwrite = TRUE)
+  terra::writeRaster(reclassified_2024, here::here("inter_data", "land_cover", "2024_land_cover_simplified.tif"), overwrite = TRUE)
 
   # This process creates large temp files - now that the output is saved, this clears them.  
-  raster::removeTmpFiles(0)
+  terra::tmpFiles(remove = TRUE)
 
   message("'2024_land_cover_simplified.tif' generated")
 

@@ -1,6 +1,6 @@
 
 # Package import ----
-library(raster)
+library(terra)
 
 # Data import & Processing ----
 
@@ -25,16 +25,17 @@ for(i in 1:length(file_list)){
     message(paste0("Processing meteorology data from ", year))
 
     # Extracts the data
-    weather_brick <- brick(here::here("data", "Meteorology", file_list[i]))
+    weather_brick_terra <- rast(here::here("data", "Meteorology", file_list[i]))
 
     # Makes sure its in the right projection
-    proj4string(weather_brick) <- CRS("+init=EPSG:27700")
+    crs(weather_brick_terra)  <- "epsg:27700"
 
     # Optional - plots it
     #plot(weather_brick)
 
     # Writes to a tif
-    writeRaster(weather_brick, here::here("inter_data", "Meteorology", file_name), format = "GTiff", overwrite = TRUE)
+    terra::writeRaster(weather_brick_terra, here::here("inter_data", "Meteorology", file_name))
+
     message(paste0("Meteorology data from ", year, " saved in inter_data/Meteorology"))
 
   } else {
