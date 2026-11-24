@@ -41,7 +41,7 @@ commentOut <- function(file, lines, comment = "# ", file_saved = FALSE){
     line_number <- lines[i]
 
     # Checks if its the end of the file. Stops if it is and skips. 
-    if(line_number > nrow(file_to_uncomment)){
+    if(line_number > nrow(file_to_comment)){
       next
     }
 
@@ -120,19 +120,19 @@ commentIn <- function(file, lines, comment = "# ", file_saved = FALSE){
 #   time_1 <- Sys.time()
 # 
 #     # method goes here
-  
-LC_results_quick <- data.frame(matrix(ncol = 3, nrow = 0))
-colnames(LC_results) <- c('Var1', 'value', 'polygon')
-
-for(i in 1:length(polys)){
-  r_crop <- crop(r, polys[i])
-  r_crop <- mask(r, polys[i])
-  r_crop_vals <- as.data.frame(table(r_crop@data@values))
-  r_crop_vals$value <- r_crop_vals$Freq/sum(r_crop_vals$Freq)
-  r_crop_vals$Freq <- NULL
-  r_crop_vals$polygon <- i
-  LC_results_quick <- rbind(LC_results_quick, r_crop_vals)
-}
+#   
+# LC_results_quick <- data.frame(matrix(ncol = 3, nrow = 0))
+# colnames(LC_results) <- c('Var1', 'value', 'polygon')
+# 
+# for(i in 1:length(polys)){
+#   r_crop <- crop(r, polys[i])
+#   r_crop <- mask(r, polys[i])
+#   r_crop_vals <- as.data.frame(table(r_crop@data@values))
+#   r_crop_vals$value <- r_crop_vals$Freq/sum(r_crop_vals$Freq)
+#   r_crop_vals$Freq <- NULL
+#   r_crop_vals$polygon <- i
+#   LC_results_quick <- rbind(LC_results_quick, r_crop_vals)
+# }
 # 
 # 
 #   time_2 <- Sys.time()
@@ -206,139 +206,137 @@ for(i in 1:length(polys)){
 # # Speed test results, avg over 100 runs - fast: 0.03016. Method 2: 0.08624. Method 3: 0.08564
 # # Fast is  ~65% faster, Method 3 beats method 2 for the same results. Over a df the size we have, I don't think fast
 # # Will degrade impact much.
-
-
-
-
-
-
-
-# Batch 2 of tests
-
-times_1 <- c()
-for(j in 1:5){
-  time_1 <- Sys.time()
-
-    LC_results_quick <- data.frame(matrix(ncol = 3, nrow = 0))
-    colnames(LC_results_quick) <- c('Var1', 'value', 'polygon')
-  
-    for(i in 1:nrow(year_squares_shp)){
-
-      if(year_squares_shp[i,]$PLAN_NO %in% c("SV8708", "SV9211")){  # This is in the scilly isles, just outside the reach. 
-        r_crop_2 <- data.frame(Var1 = NA, value = NA)
-      } else {
-        r_crop <- terra::crop(Land_Cover, year_squares_shp[i, ])
-        r_crop_1 <- terra::mask(r_crop, year_squares_shp[i, ])
-        r_crop_2 <- as.data.frame(table(values(r_crop_1)))
-        r_crop_2$value <- r_crop_2$Freq/sum(r_crop_2$Freq)
-        r_crop_2$Freq <- NULL
-      }
-      r_crop_2$polygon <- year_squares_shp[i,]$PLAN_NO
-      LC_results_quick <- rbind(LC_results_quick, r_crop_2)
-    }
-
-  time_2 <- Sys.time()
-  times_1 <- c(times_1, difftime(time_2, time_1, units = "secs"))
-}
-
-message(paste0("Time taken method 1: ", mean(times_1)))
-
-
-library(dplyr)
-
-times_2 <- c()
-for(i in 1:5){
-
-  time_1 <- Sys.time()
-  # extract terra is much better than raster, no real improvement from masking
-  year_squares_key <- as.data.frame(year_squares_shp[,"PLAN_NO"])
-  year_squares_key$ID <- rownames(year_squares_key)
-  extracted_LC <- terra::extract(Land_Cover, year_squares_shp, ID = TRUE, weights = TRUE)
-
-  # tested against aggregate, much faster
-  extracted_LC_agg <- extracted_LC %>%
-    group_by(ID, BinValues) %>% 
-    summarise(weight = sum(weight)) %>%
-    mutate(percentage = weight / sum(weight))
-  
-  extracted_LC_agg$weight <- NULL
-  extracted_LC_agg$ID <- as.character(extracted_LC_agg$ID)
-  extracted_LC_agg_joined <- left_join(extracted_LC_agg, year_squares_key, by = "ID")
-  extracted_LC_agg_joined$ID <- NULL
-
-  time_2 <- Sys.time()
-  times_2 <- c(times_2, difftime(time_2, time_1, units = "secs"))
-}
-  
-message(paste0("Time taken method 2: ", mean(times_2)))
-
-
-
-times_3 <- c()
-for( i in 1:5){
-
-  time_1 <- Sys.time()
-  # extract terra is much better than raster, no real improvement from masking
-  year_squares_key <- as.data.frame(year_squares_shp[,"PLAN_NO"])
-  year_squares_key$ID <- rownames(year_squares_key)
-  extracted_LC <- terra::extract(Land_Cover, year_squares_shp, exact = TRUE, ID = TRUE, weights = TRUE)
-
-  # tested against aggregate, much faster
-  extracted_LC_agg <- extracted_LC %>%
-    group_by(ID, BinValues) %>% 
-    summarise(weight = sum(weight)) %>%
-    mutate(percentage = weight / sum(weight))
-  
-  extracted_LC_agg$weight <- NULL
-  extracted_LC_agg$ID <- as.character(extracted_LC_agg$ID)
-  extracted_LC_agg_joined_exact <- left_join(extracted_LC_agg, year_squares_key, by = "ID")
-  extracted_LC_agg_joined_exact$ID <- NULL
-
-  time_2 <- Sys.time()
-  times_3 <- c(times_3, difftime(time_2, time_1, units = "secs"))
-}
-  
-message(paste0("Time taken method 3: ", mean(times_3)))
-
-    
-library(exactextractr)
-    
-times_4 <- c()
-for(i in 1:5){
-
-  time_1 <- Sys.time()
-
-
-  # extract terra is much better than raster, no real improvement from masking
-  year_squares_key <- as.data.frame(year_squares_shp[,"PLAN_NO"])
-  year_squares_key$ID <- rownames(year_squares_key)
-
-  year_squares_shp
-  extracted_LC <- exact_extract(Land_Cover, year_squares_shp)
-  bound_together <- dplyr::bind_rows(extracted_LC, .id = "ID")
-
-  bound_together_agg <- bound_together %>%
-    group_by(ID, value) %>% 
-    summarise(coverage_fraction = sum(coverage_fraction)) %>%
-    mutate(percentage = coverage_fraction / sum(coverage_fraction))
-    
-  bound_together_agg$coverage_fraction <- NULL
-  bound_together_agg$ID <- as.character(bound_together_agg$ID)
-  bound_together_agg <- left_join(bound_together_agg, year_squares_key, by = "ID")
-  bound_together_agg$ID <- NULL
-
-  time_2 <- Sys.time()
-  times_4 <- c(times_4, difftime(time_2, time_1, units = "secs"))
-}
-
-message(paste0("Time taken method 4: ", mean(times_4)))
-    
-    
-# And now we have multiple results!
-# LC_results_quick ~ 30.46 sec, not exact results 
-plot(r_crop_1)
-# extracted_LC_agg_joined ~ 28.41 sec, not exact results
-# extracted_LC_agg_joined_exact ~ 449.21 s, exact results
-# bound_together_agg ~ 4.48 s, exact results. Wow
-    
-    
+# 
+# 
+# 
+# 
+# 
+# 
+# 
+# # Batch 2 of tests
+# 
+# times_1 <- c()
+# for(j in 1:5){
+#   time_1 <- Sys.time()
+# 
+#     LC_results_quick <- data.frame(matrix(ncol = 3, nrow = 0))
+#     colnames(LC_results_quick) <- c('Var1', 'value', 'polygon')
+#   
+#     for(i in 1:nrow(year_squares_shp)){
+# 
+#       if(year_squares_shp[i,]$PLAN_NO %in% c("SV8708", "SV9211")){  # This is in the scilly isles, just outside the reach. 
+#         r_crop_2 <- data.frame(Var1 = NA, value = NA)
+#       } else {
+#         r_crop <- terra::crop(Land_Cover, year_squares_shp[i, ])
+#         r_crop_1 <- terra::mask(r_crop, year_squares_shp[i, ])
+#         r_crop_2 <- as.data.frame(table(values(r_crop_1)))
+#         r_crop_2$value <- r_crop_2$Freq/sum(r_crop_2$Freq)
+#         r_crop_2$Freq <- NULL
+#       }
+#       r_crop_2$polygon <- year_squares_shp[i,]$PLAN_NO
+#       LC_results_quick <- rbind(LC_results_quick, r_crop_2)
+#     }
+# 
+#   time_2 <- Sys.time()
+#   times_1 <- c(times_1, difftime(time_2, time_1, units = "secs"))
+# }
+# 
+# message(paste0("Time taken method 1: ", mean(times_1)))
+# 
+# 
+# library(dplyr)
+# 
+# times_2 <- c()
+# for(i in 1:5){
+# 
+#   time_1 <- Sys.time()
+#   # extract terra is much better than raster, no real improvement from masking
+#   year_squares_key <- as.data.frame(year_squares_shp[,"PLAN_NO"])
+#   year_squares_key$ID <- rownames(year_squares_key)
+#   extracted_LC <- terra::extract(Land_Cover, year_squares_shp, ID = TRUE, weights = TRUE)
+# 
+#   # tested against aggregate, much faster
+#   extracted_LC_agg <- extracted_LC %>%
+#     group_by(ID, BinValues) %>% 
+#     summarise(weight = sum(weight)) %>%
+#     mutate(percentage = weight / sum(weight))
+#   
+#   extracted_LC_agg$weight <- NULL
+#   extracted_LC_agg$ID <- as.character(extracted_LC_agg$ID)
+#   extracted_LC_agg_joined <- left_join(extracted_LC_agg, year_squares_key, by = "ID")
+#   extracted_LC_agg_joined$ID <- NULL
+# 
+#   time_2 <- Sys.time()
+#   times_2 <- c(times_2, difftime(time_2, time_1, units = "secs"))
+# }
+#   
+# message(paste0("Time taken method 2: ", mean(times_2)))
+# 
+# 
+# 
+# times_3 <- c()
+# for( i in 1:5){
+# 
+#   time_1 <- Sys.time()
+#   # extract terra is much better than raster, no real improvement from masking
+#   year_squares_key <- as.data.frame(year_squares_shp[,"PLAN_NO"])
+#   year_squares_key$ID <- rownames(year_squares_key)
+#   extracted_LC <- terra::extract(Land_Cover, year_squares_shp, exact = TRUE, ID = TRUE, weights = TRUE)
+# 
+#   # tested against aggregate, much faster
+#   extracted_LC_agg <- extracted_LC %>%
+#     group_by(ID, BinValues) %>% 
+#     summarise(weight = sum(weight)) %>%
+#     mutate(percentage = weight / sum(weight))
+#   
+#   extracted_LC_agg$weight <- NULL
+#   extracted_LC_agg$ID <- as.character(extracted_LC_agg$ID)
+#   extracted_LC_agg_joined_exact <- left_join(extracted_LC_agg, year_squares_key, by = "ID")
+#   extracted_LC_agg_joined_exact$ID <- NULL
+# 
+#   time_2 <- Sys.time()
+#   times_3 <- c(times_3, difftime(time_2, time_1, units = "secs"))
+# }
+#   
+# message(paste0("Time taken method 3: ", mean(times_3)))
+# 
+#     
+# library(exactextractr)
+#     
+# times_4 <- c()
+# for(i in 1:5){
+# 
+#   time_1 <- Sys.time()
+# 
+# 
+#   # extract terra is much better than raster, no real improvement from masking
+#   year_squares_key <- as.data.frame(year_squares_shp[,"PLAN_NO"])
+#   year_squares_key$ID <- rownames(year_squares_key)
+# 
+#   year_squares_shp
+#   extracted_LC <- exact_extract(Land_Cover, year_squares_shp)
+#   bound_together <- dplyr::bind_rows(extracted_LC, .id = "ID")
+# 
+#   bound_together_agg <- bound_together %>%
+#     group_by(ID, value) %>% 
+#     summarise(coverage_fraction = sum(coverage_fraction)) %>%
+#     mutate(percentage = coverage_fraction / sum(coverage_fraction))
+#     
+#   bound_together_agg$coverage_fraction <- NULL
+#   bound_together_agg$ID <- as.character(bound_together_agg$ID)
+#   bound_together_agg <- left_join(bound_together_agg, year_squares_key, by = "ID")
+#   bound_together_agg$ID <- NULL
+# 
+#   time_2 <- Sys.time()
+#   times_4 <- c(times_4, difftime(time_2, time_1, units = "secs"))
+# }
+# 
+# message(paste0("Time taken method 4: ", mean(times_4)))
+#     
+#     
+# # And now we have multiple results!
+# # LC_results_quick ~ 30.46 sec, not exact results 
+# plot(r_crop_1)
+# # extracted_LC_agg_joined ~ 28.41 sec, not exact results
+# # extracted_LC_agg_joined_exact ~ 449.21 s, exact results
+# # bound_together_agg ~ 4.48 s, exact results. Wow

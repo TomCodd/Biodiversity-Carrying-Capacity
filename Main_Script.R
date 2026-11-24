@@ -32,15 +32,16 @@ source("Package_Checker.R")
 # Functions needed to make some sections run
 source("Useful_Functions")
 
-# 4 - Raster processing ----
+# 4 - Raster proprocessing ----
 # where the raw land cover datasets are simplified and saved out.
 source("Raster_preprocessing.R")
 
-# 5 - The squares shapefile processing ----
+# 5 - The squares shapefile proprocessing ----
 # where the survey squares are extracted from the UK grid map, buffered, and saved.
 source("Squares_shapefile_preprocessing.R")
 
-# 6 - Meteorology dataset processing ----
+# 6 - Meteorology dataset proprocessing ----
 # where the Meteorology datasets from the UK Met office are converted to a tif and saved.
 source("Meteorology_data_preprocessing")
 
+# 7 - Meteorology and Land Cover data extraction ----
