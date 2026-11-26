@@ -114,6 +114,43 @@ for(i in 1:length(LC_years)){
     bound_together_agg$year <- LC_years[i]
 
     
+    # LC Model prep maths ----
+
+    # lc.q0 looks to just be the number of different land cover types in the area - i.e. species richness variant
+    # Not actually used, but useful to know
+    bound_together_agg <- bound_together_agg %>%
+      group_by(PLAN_NO) %>% # Creates a sub-group for each PLAN_NO
+      mutate(LCtypetot = length(unique(value))) # and calculates the length of that sub group - then creates a col 
+                                                # with that value
+
+    # lc.q1 looks... odd. Its using exp of shanon diversity to get effective number of species 
+    # (https://scikit.bio/docs/latest/generated/skbio.diversity.alpha.shannon.html)
+    # But I can find no one else using this - they just use the shannon diversity (without the exp):
+    # https://ec.europa.eu/eurostat/documents/205002/769457/LUCAS2009_M1-LandscapeIndicators_20090000.pdf
+    # https://modis.ornl.gov/documentation/shannon.html
+    # https://karolinum.cz/data/clanek/4021/Geographica_2_2012_final_Dusek.pdf
+ 
+    # Calculate the Shannon Diversity of land cover types (LCShanDiv), and the effective number of species 
+    # (exponent of shannon diversity) - LCShanENS. Not really used for landscapes, but we'll include it in 
+    # case we want it... Yacob used it
+    bound_together_agg <- bound_together_agg %>%
+      group_by(PLAN_NO) %>% # Creates a sub-group for each PLAN_NO
+      mutate(LCShanDiv = -sum(percentage * base::log(percentage)), # Calculates Shannon Index in that group
+        LCShanENS = exp(-sum(percentage * base::log(percentage))))  # Calculates Shannon ENS in that group
+    
+    # Calculate the squared LC proprtion values
+    bound_together_agg$LC_pc_sq <- bound_together_agg$percentage^2
+
+    # Calculate the squared q1 equivalent values
+    bound_together_agg$LC_SDiv_sq <- bound_together_agg$LCShanDiv^2
+    bound_together_agg$LC_ENS_sq <- bound_together_agg$LCShanENS^2
+
+    # Convert to wide format
+    LC_data_wide <- bound_together_agg %>% 
+      pivot_wider(
+        names_from = value,
+        values_from = c(percentage, LC_pc_sq),
+        values_fill = 0)
 
 
 
@@ -176,6 +213,8 @@ for(i in 1:length(LC_years)){
       year_temps <- rbind(year_temps, temp_bound_together_agg)
     }
   
+    # Meteo model prep maths ----
+    
     # Then, we need to do the aggregation if "mean" aggregation was used
     if(Early_Late_Temp_Aggregation == "mean"){
       year_temps <- year_temps %>%
@@ -183,10 +222,29 @@ for(i in 1:length(LC_years)){
         summarise(mean_temp = mean(mean_temp))
     }
 
+    # And calculate the temp squared value
+    year_temps$mean_t_sq <- year_temps$mean_temp^2
+
     # LC and Meteo merge ----
 
     # Meteo has the shapefile geometries, so must be the master file
-    combined_df <- left_join(year_temps, bound_together_agg)
+    combined_df <- base::merge(year_temps, bound_together_agg, by = 'PLAN_NO')
+
+    # Some confusion over the shapefile CRS' and geometry - setting geometry column, and deleting the rest to 
+    # remove confusion
+    combined_df$geometry <- combined_df$geometry.x
+    combined_df$geometry.x <- NULL
+    combined_df$geometry.y <- NULL
+
+
+
+    
+    
+
+
+
+
+
 
 
     # export dataset ----
