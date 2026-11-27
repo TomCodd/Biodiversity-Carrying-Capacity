@@ -18,3 +18,4 @@
 data/Land_Cover/lcm-2020-25m_6513792/docs/lcm2020ProductDocumentation.docx
 data/Land_Cover/lcm-2024-25m_6513796/docs/lcm2024productdocumentation.docx
 data/Land_Cover/lcm-2024-25m_6513796/docs/LCM_Visualisation_Instructions.docx
+*.rds

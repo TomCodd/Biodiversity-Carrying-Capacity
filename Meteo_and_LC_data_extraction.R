@@ -15,6 +15,7 @@ if(!exists("Early_Late_Temp_Aggregation")){
 
 # Package import ----
 
+library(here)
 library(sf)
 library(terra)
 library(tibble)
@@ -54,7 +55,7 @@ survey_squares <- st_transform(survey_squares, crs = "EPSG:27700")
 # The limiting factor is going to be the land cover datasets, so they will be the selection criteria for the years
 
 # Creates a list of the simplified land cover files
-LC_files <- list.files(here::here("inter_data", "land_cover"))
+LC_files <- list.files(here::here("inter_data", "land_cover"), pattern = ".tif")
 
 # Clips them down to the years at the start of the file
 LC_years <- substr(LC_files, 1, 4)
@@ -65,8 +66,7 @@ for(i in 1:length(LC_years)){
   filename <- paste0(LC_years[i], "_Met_LC_data_", Buffer_size, "m_", Early_Late_Temp_Aggregation, "_temp")
 
   # Wrapping everything in an if statement to stop it being processed if its already done
-  if(!file.exists(here:here("inter_data", "combined_location_datasets", paste0(filename, ".rds")))){
-
+  if(!file.exists(here::here("inter_data", "combined_location_datasets", paste0(filename, ".rds")))){
 
     # LC extraction ----
 
@@ -228,31 +228,15 @@ for(i in 1:length(LC_years)){
     # LC and Meteo merge ----
 
     # Meteo has the shapefile geometries, so must be the master file
-    combined_df <- base::merge(year_temps, bound_together_agg, by = 'PLAN_NO')
-
-    # Some confusion over the shapefile CRS' and geometry - setting geometry column, and deleting the rest to 
-    # remove confusion
-    combined_df$geometry <- combined_df$geometry.x
-    combined_df$geometry.x <- NULL
-    combined_df$geometry.y <- NULL
-
-
-
-    
-    
-
-
-
-
-
+    combined_df <- base::merge(year_temps, LC_data_wide, by = 'PLAN_NO')
 
 
     # export dataset ----
     # Save as an RDS file for data transfer
-    saveRDS(combined_df, here:here("inter_data", "combined_location_datasets", paste0(filename, ".rds")))
+    saveRDS(combined_df, here::here("inter_data", "combined_location_datasets", paste0(filename, ".rds")))
 
     # And as a shapefile for checking manually
-    write_sf(combined_df, here:here("inter_data", "combined_location_datasets", paste0(filename, ".shp")))
+    write_sf(combined_df, here::here("inter_data", "combined_location_datasets", paste0(filename, ".shp")))
 
 
 
