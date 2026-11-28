@@ -30,18 +30,24 @@ source("Package_Checker.R")
 
 # 3 - useful functions ----
 # Functions needed to make some sections run
-source("Useful_Functions")
+source("Useful_Functions.R")
 
-# 4 - Raster proprocessing ----
+# 4 - BTO_BBS proprocessing ----
+# where the BTO dataset is processed.
+source("BTO_BBS_preprocessing.R")
+
+# 5 - Raster proprocessing ----
 # where the raw land cover datasets are simplified and saved out.
 source("Raster_preprocessing.R")
 
-# 5 - The squares shapefile proprocessing ----
+# 6 - The squares shapefile proprocessing ----
 # where the survey squares are extracted from the UK grid map, buffered, and saved.
 source("Squares_shapefile_preprocessing.R")
 
-# 6 - Meteorology dataset proprocessing ----
+# 7 - Meteorology dataset proprocessing ----
 # where the Meteorology datasets from the UK Met office are converted to a tif and saved.
-source("Meteorology_data_preprocessing")
+source("Meteorology_data_preprocessing.R")
 
-# 7 - Meteorology and Land Cover data extraction ----
+# 8 - Meteorology and Land Cover data extraction ----
+# where data is extracted from the Meteorology and Land Cover datasets 
+source("Meteo_and_LC_data_extraction.R")

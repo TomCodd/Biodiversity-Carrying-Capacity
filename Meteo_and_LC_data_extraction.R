@@ -93,9 +93,9 @@ for(i in 1:length(LC_years)){
 
     # Aggregating to sum the coverage fractions per square, then calculating pc coverage
     bound_together_agg <- bound_together %>%
-    group_by(ID, value) %>% 
-    summarise(coverage_fraction = sum(coverage_fraction)) %>%
-    mutate(percentage = coverage_fraction / sum(coverage_fraction))
+      group_by(ID, value) %>% 
+      summarise(coverage_fraction = sum(coverage_fraction)) %>%
+      mutate(percentage = coverage_fraction / sum(coverage_fraction))
     
     # Cleaning up a column thats no longer needed
     bound_together_agg$coverage_fraction <- NULL
@@ -157,7 +157,7 @@ for(i in 1:length(LC_years)){
     # Meteo extraction ----
 
     # Create a list of the months the surveys took place in for that year
-    months_that_year <- unique(YearSquareMonth_dataset[YearSquareMonth_dataset$year == LC_years[i], "month"])
+    months_that_year <- sort(unique(YearSquareMonth_dataset[YearSquareMonth_dataset$year == LC_years[i], "month"]))
 
     # Then create a df with just the years and squares in
     year_temps <- data.frame(matrix(ncol = 3, nrow = 0))
@@ -240,10 +240,21 @@ for(i in 1:length(LC_years)){
 
 
 
-## Cleaning up
-#rm(GB_grid)
+    # Cleaning up
+    rm(bound_together, bound_together_agg, combined_df, LC_data_wide, month_squares_shp, 
+    temp_bound_together, temp_bound_together_agg, year_squares_key, year_squares_shp, year_temps,
+    extract_temp, extracted_LC, filename, Land_Cover, month_squares, monthly_mean_temp, months_that_year, 
+    squares_used_this_year)
+
     
   } else {
   message(paste0("Combined Met_LC dataset '", filename, "' already exists in inter_data/combined_location_datasets, skipping"))
   }
+
 }
+
+
+# Cleaning up
+rm(survey_squares, YearSquareMonth_dataset, i, j, LC_files, LC_years, shapefile_file_name)
+
+message("cleanup successful")

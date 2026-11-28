@@ -29,28 +29,29 @@ commentOut <- function(file, lines, comment = "# ", file_saved = FALSE){
   if(file_saved == FALSE){
     message("'file_saved' is set to FALSE. Please make sure all files are saved before running this function.
     If you do not, loss of work may occur. Once done, set file_saved to TRUE via 'file_saved = TRUE'")
-  }
+  } else {
 
-  # Read file in
-  file_to_comment <- read.delim(file, quote = "", header = FALSE, blank.lines.skip = FALSE, strip.white = FALSE)
-  
-  # Goes through each line where a comment is wanted
-  for(i in 1:length(lines)){
+    # Read file in
+    file_to_comment <- read.delim(file, quote = "", header = FALSE, blank.lines.skip = FALSE, strip.white = FALSE)
+    
+    # Goes through each line where a comment is wanted
+    for(i in 1:length(lines)){
 
-    # Finds the right line number
-    line_number <- lines[i]
+      # Finds the right line number
+      line_number <- lines[i]
 
-    # Checks if its the end of the file. Stops if it is and skips. 
-    if(line_number > nrow(file_to_comment)){
-      next
+      # Checks if its the end of the file. Stops if it is and skips. 
+      if(line_number > nrow(file_to_comment)){
+        next
+      }
+
+      # Edits that line by appending the pre-set comment string to the start of the line
+      file_to_comment[line_number, "V1"] <- paste0(comment, file_to_comment[line_number, "V1"])
     }
 
-    # Edits that line by appending the pre-set comment string to the start of the line
-    file_to_comment[line_number, "V1"] <- paste0(comment, file_to_comment[line_number, "V1"])
+    # Saves the file
+    write.table(file_to_comment, file, quote = FALSE, col.names = FALSE, row.names = FALSE)
   }
-
-  # Saves the file
-  write.table(file_to_comment, file, quote = FALSE, col.names = FALSE, row.names = FALSE)
 }
 
 
@@ -61,30 +62,31 @@ commentIn <- function(file, lines, comment = "# ", file_saved = FALSE){
   if(file_saved == FALSE){
     message("'file_saved' is set to FALSE. Please make sure all files are saved before running this function.
     If you do not, loss of work may occur. Once done, set file_saved to TRUE via 'file_saved = TRUE'")
-  }
+  } else {
 
-  # Read file in
-  file_to_uncomment <- read.delim(file, quote = "", header = FALSE, blank.lines.skip = FALSE, strip.white = FALSE)
+    # Read file in
+    file_to_uncomment <- read.delim(file, quote = "", header = FALSE, blank.lines.skip = FALSE, strip.white = FALSE)
 
-  # Goes through each line where a comment is wanted
-  for(i in 1:length(lines)){
+    # Goes through each line where a comment is wanted
+    for(i in 1:length(lines)){
 
-    # Finds the right line number
-    line_number <- lines[i]
+      # Finds the right line number
+      line_number <- lines[i]
 
-    #finds length of comment
-    comment_length <- nchar(comment)
+      #finds length of comment
+      comment_length <- nchar(comment)
 
-    # Checks line is commented out correctly
-    if(substr(file_to_uncomment[line_number, "V1"], 1, comment_length) == comment){
+      # Checks line is commented out correctly
+      if(substr(file_to_uncomment[line_number, "V1"], 1, comment_length) == comment){
 
-      # If it is, removes comment
-      file_to_uncomment[line_number, "V1"] <- substr(file_to_uncomment[line_number, "V1"], comment_length+1, NULL)
+        # If it is, removes comment
+        file_to_uncomment[line_number, "V1"] <- substr(file_to_uncomment[line_number, "V1"], comment_length+1, NULL)
+      }
     }
-  }
 
-  # Saves file
-  write.table(file_to_uncomment, file, quote = FALSE, col.names = FALSE, row.names = FALSE)
+    # Saves file
+    write.table(file_to_uncomment, file, quote = FALSE, col.names = FALSE, row.names = FALSE)
+  }
 }
 
 # Speed testing raster methods ----
@@ -340,3 +342,35 @@ commentIn <- function(file, lines, comment = "# ", file_saved = FALSE){
 # # extracted_LC_agg_joined ~ 28.41 sec, not exact results
 # # extracted_LC_agg_joined_exact ~ 449.21 s, exact results
 # # bound_together_agg ~ 4.48 s, exact results. Wow
+# 
+# 
+# 
+# 
+# # Quick speed test - taken from the BBS survey area. dplyr method is ~35% faster
+# 
+# times <- c()
+# for( i in 1:10){
+#   time_1 <- Sys.time()
+# 
+#   # method goes here
+#   BTO_base_data <- aggregate(BTO_totals$total_count, list(BTO_totals$YearSquare_ID, BTO_totals$year, BTO_totals$square, BTO_totals$species_code), FUN=max)
+#   names(BTO_base_data) <- c("YearSquare_ID", "year", "square", "species_code", "total_count")
+# 
+#   time_2 <- Sys.time()
+#   times <- c(times, difftime(time_1, time_2, units = "secs"))
+# }
+# 
+# 
+# times2 <- c()
+# for( i in 1:10){
+#   time_1 <- Sys.time()
+# 
+#   # method goes here
+#   BTO_base_data_2 <- BTO_totals %>%
+#     group_by(YearSquare_ID, year, square, species_code) %>%
+#     summarise(total_count = max(total_count))
+# 
+#   time_2 <- Sys.time()
+#   times2 <- c(times2, difftime(time_1, time_2, units = "secs"))
+# }
+  
