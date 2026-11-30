@@ -4,7 +4,12 @@
 # https://stackoverflow.com/questions/38351820/negation-of-in-in-r
 `%!in%` = Negate(`%in%`) 
 
-
+# Mode in function ----
+# https://stackoverflow.com/questions/2547402/how-to-find-the-statistical-mode
+statsmode <- function(x) {
+  ux <- unique(x)
+  ux[which.max(tabulate(match(x, ux)))]
+}
 
 # Method speed test ----
 

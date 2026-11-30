@@ -249,7 +249,7 @@ if(!file.exists(here::here("inter_data", "BTO_BBS", file_name))){
 
       # Check if the experiences match - if they do, assign the first observer as the observer
       if(df_subset$observer_experience[1] == df_subset$observer_experience[2]){
-        BTO_survey_data_filtered[BTO_survey_data_filtered$YearSquare_ID == YS_ID_in_question, "observer"] <- df_subset$observer_experience[1]
+        BTO_survey_data_filtered[BTO_survey_data_filtered$YearSquare_ID == YS_ID_in_question, "observer"] <- df_subset$observer[1]
       } else {
         # If they don't, then find the one with the highest experience
         max_experience <- max(df_subset$observer_experience)
@@ -259,6 +259,8 @@ if(!file.exists(here::here("inter_data", "BTO_BBS", file_name))){
 
         # And assign
         BTO_survey_data_filtered[BTO_survey_data_filtered$YearSquare_ID == YS_ID_in_question, "observer"] <- experienced_observer
+        BTO_survey_data_filtered[BTO_survey_data_filtered$YearSquare_ID == YS_ID_in_question, "observer_experience"] <- max_experience
+
       }
     }
   }
@@ -267,8 +269,8 @@ if(!file.exists(here::here("inter_data", "BTO_BBS", file_name))){
 
   # Only thing left is start time. Going to take the earliest t1 time. 
   BTO_survey_data_filtered <- BTO_survey_data_filtered %>%
-    select(YearSquare_ID, observer, t1st) %>%
-    group_by(YearSquare_ID, observer) %>%
+    select(YearSquare_ID, observer, observer_experience, t1st) %>%
+    group_by(YearSquare_ID, observer, observer_experience) %>%
     mutate(t1st = min(t1st)) %>%
     unique()
 

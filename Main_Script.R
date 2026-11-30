@@ -24,30 +24,44 @@ Buffer_size <- 500
 # mean temperature between the two. However, some of these visits are 2-3 months apart, so the average might be odd. 
 Early_Late_Temp_Aggregation <- "min"
 
-# 2 - Package Checker ----
+# Options are "mean_3", "mean_2_earlier", "mean_2_later", and "single_year". mean_3 takes the mean biodiversity across 
+# three years, centered on the year inputted. mean_2_earlier takes the mean of the year in question and the year before. 
+# mean_2_later takes the mean of the year in question and the year after. single_year only takes the single year. 
+Biodiversity_Aggregation <- "mean_3"
+
+# This is the first year you want to compare - e.g. for 2018 - 2023 comparison, this would be 2018. 
+Comparison_Year_1 <- 2018
+
+# This is the second year you want to compare - e.g. for 2018 - 2023 comparison, this would be 2023.
+Comparison_Year_2 <- 2023
+
+
+# 2 - Run the scripts ----
+
+## 1 - Package Checker ----
 # a script to make sure all required packages are present, and install them if they aren't
 source("Package_Checker.R")
 
-# 3 - useful functions ----
+## 2 - useful functions ----
 # Functions needed to make some sections run
 source("Useful_Functions.R")
 
-# 4 - BTO_BBS proprocessing ----
+## 3 - BTO_BBS proprocessing ----
 # where the BTO dataset is processed.
 source("BTO_BBS_preprocessing.R")
 
-# 5 - Raster proprocessing ----
+## 4 - Raster proprocessing ----
 # where the raw land cover datasets are simplified and saved out.
 source("Raster_preprocessing.R")
 
-# 6 - The squares shapefile proprocessing ----
+## 5 - The squares shapefile proprocessing ----
 # where the survey squares are extracted from the UK grid map, buffered, and saved.
 source("Squares_shapefile_preprocessing.R")
 
-# 7 - Meteorology dataset proprocessing ----
+## 6 - Meteorology dataset proprocessing ----
 # where the Meteorology datasets from the UK Met office are converted to a tif and saved.
 source("Meteorology_data_preprocessing.R")
 
-# 8 - Meteorology and Land Cover data extraction ----
+## 7 - Meteorology and Land Cover data extraction ----
 # where data is extracted from the Meteorology and Land Cover datasets 
 source("Meteo_and_LC_data_extraction.R")

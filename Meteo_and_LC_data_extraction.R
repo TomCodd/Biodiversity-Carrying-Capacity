@@ -12,6 +12,11 @@ if(!exists("Buffer_size")){
 if(!exists("Early_Late_Temp_Aggregation")){
   Early_Late_Temp_Aggregation <- "min"
 }
+# And a check to make sure the inputted option is viable
+if(Early_Late_Temp_Aggregation %in% c("min", "max", "mean")){
+} else {
+  stop("Early_Late_Temp_Aggregation input is not correct. Please input one of the following options: 'min', 'max', or 'mean'.")
+}
 
 # Package import ----
 
