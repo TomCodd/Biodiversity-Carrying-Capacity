@@ -23,6 +23,12 @@ if(!file.exists(here::here("inter_data", "survey_squares", file_name))){
 
   ##  Data checks
   BTO_data_grid_squares <- unique(BTO_survey_data$square) # Creates list of the squares used in BBS
+  
+  # The Scilly Isle surveys - we don't have land cover mapping for them, so we have to drop
+  Scilly_squares <- c("SV9211", "SV8708")
+
+  BTO_data_grid_squares <- BTO_data_grid_squares[BTO_data_grid_squares != Scilly_squares]
+
 
   ## Data Selection 
   # Subset the grid squares to include only the relevant ones
@@ -48,6 +54,7 @@ if(!file.exists(here::here("inter_data", "survey_squares", file_name))){
   rm(Survey_squares_GB) 
   rm(buffered_squares)
   rm(file_name)
+  rm(Scilly_squares)
 } else {
   message("Buffered shapefiles already present - process complete")
 }

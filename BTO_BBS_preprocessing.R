@@ -31,7 +31,6 @@ if(!file.exists(here::here("inter_data", "BTO_BBS", file_name))){
   # Data Integrity alterations ----
 
   ## Data Integrity change 1 ----
-
   # Need to remove a couple of rows from 'BTO_survey_data'. 
 
   # The first is NY9126 (2008), where there are NA's present in the time columns, e.g. t1st
@@ -57,6 +56,15 @@ if(!file.exists(here::here("inter_data", "BTO_BBS", file_name))){
       BTO_survey_data$visit == "E" & 
       BTO_survey_data$t1st == 710),]
   }
+
+  ## Data Integrity change 2 ----
+  # Need to remove the Scilly isles as we have no land cover data there
+  Scilly_squares <- c("SV9211", "SV8708")
+
+  BTO_survey_data <- BTO_survey_data[BTO_survey_data$square %!in% Scilly_squares,]
+  BTO_data <- BTO_data[BTO_data$square %!in% Scilly_squares,]
+
+
 
   # Square/Year dataset creation ----
   # Needed for the Meteo_and_LC_data_extraction script
@@ -285,7 +293,7 @@ if(!file.exists(here::here("inter_data", "BTO_BBS", file_name))){
 
   rm(BTO_base_data, BTO_Combined_Data, BTO_data, BTO_data_filtered, BTO_Diversity_Data, BTO_survey_data, BTO_survey_data_filtered,
     BTO_totals, df_subset, experienced_observer, Both_visits, Enough_Segments, file_name, max_experience, YS_ID_diffObs,
-    YS_ID_in_question)
+    YS_ID_in_question, Scilly_squares)
 
 } else {
   message("BTO BBS Dataset already processed with these settings - skipping")

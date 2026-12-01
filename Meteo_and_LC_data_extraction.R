@@ -91,7 +91,8 @@ for(i in 1:length(LC_years)){
     year_squares_key$ID <- rownames(year_squares_key)
     
     # extracting the raster data
-    extracted_LC <- exact_extract(Land_Cover, year_squares_shp)
+    # Setting NA values to water - they only occur when the square stretches to the sea
+    extracted_LC <- exact_extract(Land_Cover, year_squares_shp, default_value = 6)
 
     # unbinding into a df
     bound_together <- dplyr::bind_rows(extracted_LC, .id = "ID")
@@ -156,7 +157,6 @@ for(i in 1:length(LC_years)){
         names_from = value,
         values_from = c(percentage, LC_pc_sq),
         values_fill = 0)
-
 
 
     # Meteo extraction ----
@@ -234,7 +234,6 @@ for(i in 1:length(LC_years)){
 
     # Meteo has the shapefile geometries, so must be the master file
     combined_df <- base::merge(year_temps, LC_data_wide, by = 'PLAN_NO')
-
 
     # export dataset ----
     # Save as an RDS file for data transfer
