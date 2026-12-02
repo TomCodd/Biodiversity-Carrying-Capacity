@@ -110,7 +110,7 @@ if(!file.exists(here::here("inter_data", "raw_model_ready_data", raw_file_name))
   # un-expanded list of years 
 
   # Finds all years in relevant_years that don't occur in list_of_years. Stops if any exist.
-  missing_years_1 <- setdiff(relevant_years, list_of_years)
+  missing_years <- setdiff(relevant_years, list_of_years)
   if(length(missing_years > 0)){
     stop(paste0("Process stopped. Data is missing - there is no Land Cover and Meteorological data for the years: ", 
       paste0(missing_years, collapse = ", "), ". Please change the Comparison Years to utilise the available data, or 
@@ -137,7 +137,7 @@ if(!file.exists(here::here("inter_data", "raw_model_ready_data", raw_file_name))
   # Need to find if the right dataset for the settings is already prepared
   BTO_data_filename <- paste0("BTO_BBS_data_BV_", ifelse(Filter_By_Both_Visits == TRUE, "T", "F"), "_FiltbySeg_", 
     ifelse(Filter_By_Segments == TRUE, "T", "F"), "_MinSeg_", Min_Completed_Sections, "_SMonth_", min(Select_Months), 
-    "-", max(Select_Months), ".rda")
+    "-", max(Select_Months), ".rds")
 
   # Then load the right datasets
   BTO_Data <- base::readRDS(here::here("inter_data", "BTO_BBS", BTO_data_filename))

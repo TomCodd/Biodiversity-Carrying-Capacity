@@ -19,7 +19,7 @@ if(!exists("Min_Completed_Sections")){
 
 file_name <- paste0("BTO_BBS_data_BV_", ifelse(Filter_By_Both_Visits == TRUE, "T", "F"), "_FiltbySeg_", 
   ifelse(Filter_By_Segments == TRUE, "T", "F"), "_MinSeg_", Min_Completed_Sections, "_SMonth_", min(Select_Months), 
-  "-", max(Select_Months), ".rda")
+  "-", max(Select_Months), ".rds")
 
 if(!file.exists(here::here("inter_data", "BTO_BBS", file_name))){
 

@@ -65,3 +65,8 @@ source("Meteorology_data_preprocessing.R")
 ## 7 - Meteorology and Land Cover data extraction ----
 # where data is extracted from the Meteorology and Land Cover datasets 
 source("Meteo_and_LC_data_extraction.R")
+
+## 8 - Generate Model-Ready Data ----
+# where data is extracted from the Meteorology and Land Cover datasets 
+source("Pre_Model_Comparison_And_Aggregation.R")
+
