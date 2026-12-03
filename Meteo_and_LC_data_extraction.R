@@ -217,6 +217,8 @@ for(i in 1:length(LC_years)){
       # Then bind in to year temps
       year_temps <- rbind(year_temps, temp_bound_together_agg)
     }
+
+    rm(j)
   
     # Meteo model prep maths ----
     
@@ -259,6 +261,6 @@ for(i in 1:length(LC_years)){
 
 
 # Cleaning up
-rm(survey_squares, YearSquareMonth_dataset, i, j, LC_files, LC_years, shapefile_file_name)
+rm(survey_squares, YearSquareMonth_dataset, i, LC_files, LC_years, shapefile_file_name)
 
 message("cleanup successful")

@@ -369,6 +369,15 @@ if(!file.exists(here::here("inter_data", "raw_model_ready_data", raw_file_name))
 
   ModelReady_Data <- left_join(Combined_LCMet_Data_modelready, Combined_BTO_Data, join_by(PLAN_NO == square))
 
+  # Need to make sure there isn't an NA's in time
+  ModelReady_Data[is.na(ModelReady_Data$t1st_Late), "t1st_Late"] <- 0700
+
+  # Need to scale the Observer_ID, we can't have the observer ID higher than the number of observers for the model
+  Observers <- unique(ModelReady_Data$observer_Late)
+  Observers_convert <- data.frame("Observer_ID" = 1:length(Observers), "observers" = Observers)
+
+  ModelReady_Data <- left_join(ModelReady_Data, Observers_convert, join_by(observer_Late == observers))
+
   saveRDS(ModelReady_Data, here::here("inter_data", "raw_model_ready_data", raw_file_name))
 
 
@@ -443,13 +452,13 @@ if(!file.exists(here::here("inter_data", "subsetted_model_ready_data", subsetted
     R = nrow(ModelReady_Data),
 
     # Route (square) Identifier
-    "routeID" = ModelReady_Data$square,
+    "routeID" = ModelReady_Data$PLAN_NO,
     
     # Number of unique observers for t2
     "O" = length(unique(ModelReady_Data$observer_Late)),
 
     # And the observer ID's for t2
-    "observerID" = as.numeric(ModelReady_Data$observer_Late), 
+    "observerID" = as.numeric(ModelReady_Data$Observer_ID), 
 
     # The t2 start times
     "time" = ModelReady_Data$t1st_Late,

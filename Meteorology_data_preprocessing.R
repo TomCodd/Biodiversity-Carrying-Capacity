@@ -36,6 +36,8 @@ for(i in 1:length(file_list)){
     # Writes to a tif
     terra::writeRaster(weather_brick_terra, here::here("inter_data", "Meteorology", file_name))
 
+    rm(weather_brick_terra)
+
     message(paste0("Meteorology data from ", year, " saved in inter_data/Meteorology"))
 
   } else {
@@ -43,4 +45,4 @@ for(i in 1:length(file_list)){
   }
 }
 
-rm(list = c("file_list", "i", "weather_brick", "year"))
+rm(list = c("file_list", "file_name", "i", "year"))

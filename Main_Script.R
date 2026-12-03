@@ -70,3 +70,7 @@ source("Meteo_and_LC_data_extraction.R")
 # where data is extracted from the Meteorology and Land Cover datasets 
 source("Pre_Model_Comparison_And_Aggregation.R")
 
+## 9 - Run Model Fitting ----
+# where data is extracted from the Meteorology and Land Cover datasets 
+source("Model_Fitting.R")
+

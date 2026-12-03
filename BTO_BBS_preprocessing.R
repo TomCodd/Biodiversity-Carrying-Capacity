@@ -23,6 +23,9 @@ file_name <- paste0("BTO_BBS_data_BV_", ifelse(Filter_By_Both_Visits == TRUE, "T
 
 if(!file.exists(here::here("inter_data", "BTO_BBS", file_name))){
 
+  # Packages ----
+  library(dplyr)
+
   # Data import ----
 
   BTO_data <- read.csv(here::here("data", "BTO_BBS", "BTO_BBS_bird_dataset.csv")) # Reads in Breeding Bird data
